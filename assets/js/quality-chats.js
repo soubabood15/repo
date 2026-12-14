@@ -15,7 +15,10 @@
     ['notes','Notes'],
     ['employee_name','Employee']
   ];
-  let auth,offset=0,listVersion=0,appliedDates={};
+  const ammanDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',year:'numeric',month:'2-digit',day:'2-digit'});
+  const today=()=>ammanDate.format(new Date());
+  let auth,offset=0,listVersion=0,appliedDates={},profile,editing=null,formBusy=false,lastOpenedDate='';
+  evaluationForm.elements.opened_at.value=today();
 
   if(fromAdmin){
     byId('qualityBack').href='kb_admin.html';
@@ -27,6 +30,11 @@
     header.textContent=label;
     byId('chatColumns').append(header);
   }
+
+  const actionsHeader=document.createElement('th');
+  actionsHeader.scope='col';
+  actionsHeader.textContent='Actions';
+  byId('chatColumns').append(actionsHeader);
 
   async function connect(){
     if(!window.supabase)throw new Error('Could not load sign-in. Refresh the page to retry.');
@@ -42,11 +50,11 @@
     if(error)throw error;
   }
 
-  async function request({params={},entry}={}){
+  async function request({params={},entry,method=entry?'POST':'GET'}={}){
     const {data,error}=await auth.getSession();
     if(error||!data.session)throw new Error('Your session expired. Sign in again.');
     const response=await fetch(base+'/functions/v1/quality-chat-evaluations?'+new URLSearchParams(params),{
-      method:entry?'POST':'GET',
+      method,
       headers:{Authorization:'Bearer '+data.session.access_token,...(entry?{'Content-Type':'application/json'}:{})},
       body:entry?JSON.stringify(entry):undefined
     });
@@ -72,6 +80,55 @@
     return display;
   }
 
+  function resetEvaluationForm(){
+    editing=null;
+    evaluationForm.reset();
+    evaluationForm.querySelectorAll('[data-former-employee]').forEach(option=>option.remove());
+    evaluationForm.elements.opened_at.value=lastOpenedDate||today();
+    byId('chatFormHeading').textContent='New evaluation';
+    evaluationForm.querySelector('button[type=submit]').textContent='Save evaluation';
+    byId('chatCancelEdit').hidden=true;
+  }
+
+  function editEvaluation(evaluation){
+    if(formBusy)return;
+    resetEvaluationForm();
+    editing=evaluation;
+    const employee=evaluationForm.elements.employee_username;
+    if(![...employee.options].some(option=>option.value===evaluation.employee_username)){
+      const option=new Option(evaluation.employee_name,evaluation.employee_username);
+      option.dataset.formerEmployee='';
+      employee.add(option);
+    }
+    for(const input of evaluationForm.querySelectorAll('[name]')){
+      input.value=displayValue(input.name,String(evaluation[input.name]??''));
+    }
+    byId('chatFormHeading').textContent='Edit evaluation';
+    byId('chatFormStatus').textContent='';
+    evaluationForm.querySelector('button[type=submit]').textContent='Save changes';
+    byId('chatCancelEdit').hidden=false;
+    evaluationForm.elements.ticket_number.focus();
+  }
+
+  async function deleteEvaluation(evaluation,button){
+    if(formBusy||!confirm(`Delete evaluation for ticket ${evaluation.ticket_number}?`))return;
+    button.disabled=true;
+    try{
+      await request({method:'DELETE',params:{id:evaluation.id}});
+      if(editing?.id===evaluation.id)resetEvaluationForm();
+      await loadEvaluations(true);
+      if(!byId('chatListStatus').textContent)byId('chatListStatus').textContent='Evaluation deleted.';
+    }catch(error){
+      byId('chatListStatus').textContent=error.message;
+    }finally{button.disabled=false}
+  }
+
+  byId('chatCancelEdit').addEventListener('click',()=>{
+    if(formBusy)return;
+    resetEvaluationForm();
+    byId('chatFormStatus').textContent='';
+  });
+
   function showRows(evaluations){
     const fragment=document.createDocumentFragment();
     for(const evaluation of evaluations){
@@ -84,6 +141,25 @@
         cell.textContent=displayValue(key,value)||'—';
         row.append(cell);
       }
+      const actions=document.createElement('td');
+      actions.dataset.label='Actions';
+      const controls=document.createElement('div');
+      controls.className='chat-row-actions';
+      if(profile.role==='admin'||profile.username===evaluation.evaluator_username){
+        for(const label of ['Edit','Delete']){
+          const button=document.createElement('button');
+          button.type='button';
+          button.className='chat-button secondary';
+          button.textContent=label;
+          button.setAttribute('aria-label',label+' evaluation '+evaluation.ticket_number);
+          button.addEventListener('click',()=>label==='Edit'?editEvaluation(evaluation):void deleteEvaluation(evaluation,button));
+          controls.append(button);
+        }
+      }else{
+        controls.textContent='—';
+      }
+      actions.append(controls);
+      row.append(actions);
       fragment.append(row);
     }
     byId('chatRows').append(fragment);
@@ -115,20 +191,23 @@
 
   evaluationForm.addEventListener('submit',async event=>{
     event.preventDefault();
-    const button=evaluationForm.querySelector('button[type=submit]'),status=byId('chatStatus');
+    const button=evaluationForm.querySelector('button[type=submit]'),status=byId('chatFormStatus');
+    if(formBusy)return;
+    formBusy=true;
     button.disabled=true;
     status.textContent='Saving evaluation…';
     try{
       const entry=Object.fromEntries(new FormData(evaluationForm));
-      const openedDate=entry.opened_at;
-      entry.opened_at=openedDate+'T00:00';
+      entry.opened_at=entry.opened_at||today();
       entry.delay_minutes=entry.delay_minutes===''?null:Number(entry.delay_minutes);
-      await request({entry});
-      evaluationForm.reset();
-      status.textContent='Evaluation saved.';
+      const id=editing?.id;
+      await request(id?{method:'PATCH',params:{id},entry}:{entry});
+      if(!id)lastOpenedDate=entry.opened_at;
+      resetEvaluationForm();
+      status.textContent=id?'Evaluation updated.':'Evaluation saved.';
       await loadEvaluations(true);
     }catch(error){status.textContent=error.message}
-    finally{button.disabled=false}
+    finally{formBusy=false;button.disabled=false}
   });
 
   filters.addEventListener('submit',event=>{event.preventDefault();void loadEvaluations(true)});
@@ -185,7 +264,8 @@
   (async()=>{
     try{
       await connect();
-      const {employees,role}=await request({params:{action:'employees'}});
+      const {employees,role,username}=await request({params:{action:'employees'}});
+      profile={role,username};
       for(const employee of employees){
         evaluationForm.elements.employee_username.add(new Option(employee.full_name||employee.username,employee.username));
       }

@@ -79,3 +79,12 @@ input, textarea, select {
   .chat-table-wrap td:last-child { border-bottom: 0; }
   .chat-table-wrap td::before { content: attr(data-label); color: #425b72; font-weight: 650; }
 }
+
+.chat-form-actions, .chat-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chat-form-actions { margin-top: 12px; }
