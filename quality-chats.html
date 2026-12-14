@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="assets/css/quality-chats.css?v=1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script defer src="assets/js/session-idle.js?v=3"></script>
-  <script defer src="assets/js/quality-chats.js?v=1"></script>
+  <script defer src="assets/js/quality-chats.js?v=2"></script>
 </head>
 <body>
   <header class="chat-header">
@@ -24,8 +24,8 @@
         <div class="chat-form-grid">
           <label>Ticket number<input name="ticket_number" maxlength="120" required></label>
           <label>Employee<select name="employee_username" required><option value="">Select employee</option></select></label>
-          <label>First opened (Amman)<input name="opened_at" type="datetime-local" step="1" required></label>
-          <label>First response (Amman)<input name="first_response_at" type="datetime-local" step="1"></label>
+          <label>First opened date<input name="opened_at" type="date" required></label>
+          <label>First response time (Amman)<input name="first_response_at" type="time"></label>
           <label>Contact category<input name="contact_category" maxlength="120" required></label>
           <label>Mistake<input name="mistake" maxlength="250"></label>
           <label>Type of mistake<input name="mistake_type" maxlength="250"></label>

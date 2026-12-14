@@ -6,8 +6,8 @@
   const evaluationForm=byId('chatEvaluationForm'),filters=byId('chatFilters');
   const columns=[
     ['ticket_number','TICKET NUMBER'],
-    ['opened_at','FIRST OPENED DATE / TIME'],
-    ['first_response_at','FIRST RESPONSE / TIME'],
+    ['opened_at','FIRST OPENED DATE'],
+    ['first_response_at','FIRST RESPONSE TIME'],
     ['mistake','Mistake'],
     ['mistake_type','type of mistake'],
     ['customer_suggestions','CUSTOMER SUGGESTIONS'],
@@ -59,6 +59,23 @@
     return {from:filters.elements.from.value,to:filters.elements.to.value};
   }
 
+  function displayValue(key,value){
+    if(key==='opened_at')return value.slice(0,10);
+    if(key==='first_response_at')return value.slice(11,16);
+    return value;
+  }
+
+  function spreadsheetValue(key,value){
+    const display=displayValue(key,String(value??''));
+    if(!display)return '';
+    if(key==='opened_at')return new Date(display+'T00:00:00Z');
+    if(key==='first_response_at'){
+      const [hours,minutes]=display.split(':').map(Number);
+      return (hours*60+minutes)/1440;
+    }
+    return display;
+  }
+
   function showRows(evaluations){
     const fragment=document.createDocumentFragment();
     for(const evaluation of evaluations){
@@ -68,7 +85,7 @@
         cell.dataset.label=label;
         cell.dir='auto';
         const value=String(evaluation[key]??'');
-        cell.textContent=(key.endsWith('_at')?value.replace('T',' '):value)||'—';
+        cell.textContent=displayValue(key,value)||'—';
         row.append(cell);
       }
       fragment.append(row);
@@ -106,7 +123,11 @@
     button.disabled=true;
     status.textContent='Saving evaluation…';
     try{
-      await request({entry:Object.fromEntries(new FormData(evaluationForm))});
+      const entry=Object.fromEntries(new FormData(evaluationForm));
+      const openedDate=entry.opened_at;
+      entry.opened_at=openedDate+'T00:00';
+      entry.first_response_at=entry.first_response_at?openedDate+'T'+entry.first_response_at:'';
+      await request({entry});
       evaluationForm.reset();
       status.textContent='Evaluation saved.';
       await loadEvaluations(true);
@@ -146,12 +167,13 @@
       for(let start=0;;){
         const {evaluations,has_more}=await request({params:{...dates,action:'export',offset:start}});
         for(const evaluation of evaluations){
-          sheet.addRow(columns.map(([key])=>key.endsWith('_at')&&evaluation[key]?new Date(evaluation[key]+'Z'):String(evaluation[key]??'')));
+          sheet.addRow(columns.map(([key])=>spreadsheetValue(key,evaluation[key])));
         }
         start+=evaluations.length;
         if(!has_more)break;
       }
-      for(const key of ['opened_at','first_response_at'])sheet.getColumn(key).numFmt='yyyy-mm-dd hh:mm:ss';
+      sheet.getColumn('opened_at').numFmt='yyyy-mm-dd';
+      sheet.getColumn('first_response_at').numFmt='hh:mm';
       const bytes=await workbook.xlsx.writeBuffer();
       const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
       const link=document.createElement('a');
