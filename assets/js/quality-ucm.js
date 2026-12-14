@@ -8,18 +8,70 @@ function qualityUcmMarkup(row){
   return `<div class="quality-ucm">${linked?'<button type="button" class="quality-listen" data-ucm-listen>▶ Play recording</button><div data-ucm-audio-holder hidden><small data-ucm-audio-status role="status"></small><audio data-ucm-stream preload="none" hidden></audio><div class="quality-audio-player"><button type="button" data-ucm-toggle aria-label="Play or pause recording" disabled>▶</button><span data-ucm-clock>0:00 / 0:00</span><input type="range" data-ucm-seek min="0" max="1000" value="0" aria-label="Recording position" disabled><select data-ucm-speed aria-label="Playback speed"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><label data-recording-label hidden>Recording <select data-recording-segment></select></label></div>':''}<div class="quality-ucm-actions">${row.source_type==='manual_reference'?`<button type="button" data-ucm-link>${linked?'Change UCM call':'Link UCM call'}</button>`:''}<button type="button" data-ucm-open>Open UCM CDR ↗</button></div>${linked?`<small>Extension ${esc(row.agent_extension||'—')} · ${esc(qualityExactTime(row.call_started_at))} · ${esc(formatAudioTime(Number(row.talk_seconds||0)))}</small><button type="button" data-ucm-copy>Copy call details</button>`:'<small>Choose the actual call from this employee’s saved UCM records.</small>'}</div>`;
 }
 async function qualityUcmAuthToken(){
-  let token;
-  if(qualityEbookRoleSession){try{token=JSON.parse(localStorage.getItem('ebookAuthSession')||'null')?.access_token}catch{}}
-  else{const {data}=await db.auth.getSession();token=data.session?.access_token}
-  if(!token)throw new Error('Sign in through eBook again.');return token;
+  const {data}=await db.auth.getSession();
+  const token=data.session?.access_token;
+  if(!token)throw new Error('Sign in through eBook again.');
+  return token;
 }
 async function qualityUcmApi(body){
-  let token;
-  if(qualityEbookRoleSession){try{token=JSON.parse(localStorage.getItem('ebookAuthSession')||'null')?.access_token}catch{}}
-  else{const {data}=await db.auth.getSession();token=data.session?.access_token}
-  if(!token)throw new Error('Sign in through eBook again.');
+  const token=await qualityUcmAuthToken();
   const response=await fetch(`${SUPABASE_URL}/functions/v1/quality-ucm-calls`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const result=await response.json();if(!response.ok)throw new Error(result.message||'Could not load UCM calls.');return result;
+  const result=await response.json();if(!response.ok&&result.status!=='busy')throw new Error(result.message||'Could not load UCM calls.');return result;
+}
+const qualityUcmWarmQueue=new Map();
+const qualityUcmPages=new Map();
+const qualityUcmPageRequests=new Map();
+let qualityUcmWarming=false;
+function qualityUcmPageKey(row,offset){
+  return JSON.stringify([row.agent_username,qualityCallDate(row),offset]);
+}
+function qualityUcmListPage(row,offset=0){
+  const key=qualityUcmPageKey(row,offset),cached=qualityUcmPages.get(key);
+  if(cached?.expires>Date.now())return Promise.resolve(cached.result);
+  if(qualityUcmPageRequests.has(key))return qualityUcmPageRequests.get(key);
+  const pending=qualityUcmApi({action:'list',evaluation_id:row.id,offset}).then(result=>{
+    if(Array.isArray(result.calls)){
+      qualityUcmPages.delete(key);
+      qualityUcmPages.set(key,{result,expires:Date.now()+5*60*1000});
+      if(qualityUcmPages.size>60)qualityUcmPages.delete(qualityUcmPages.keys().next().value);
+    }
+    return result;
+  }).finally(()=>qualityUcmPageRequests.delete(key));
+  qualityUcmPageRequests.set(key,pending);
+  return pending;
+}
+function queueQualityUcmCalls(calls){
+  if(accessDb)return;
+  for(const call of calls){
+    if(call.status!=='pending'||call.source_call_id||call.source_type!=='manual_reference'||!call.agent_username)continue;
+    const key=qualityUcmPageKey(call,0);
+    if(!(qualityUcmPages.get(key)?.expires>Date.now()))qualityUcmWarmQueue.set(key,call);
+  }
+  void warmQualityUcmCalls();
+}
+async function warmQualityUcmCalls(){
+  if(qualityUcmWarming||document.hidden||$('qualityUcmDialog').open)return;
+  qualityUcmWarming=true;
+  try{
+    // The connector processes one request at a time. Give an open chooser priority.
+    for(const [key,row] of qualityUcmWarmQueue){
+      if(document.hidden||$('qualityUcmDialog').open)break;
+      try{
+        const deadline=Date.now()+120000;
+        let result=await qualityUcmListPage(row);
+        while(!Array.isArray(result.calls)&&Date.now()<deadline&&!document.hidden&&!$('qualityUcmDialog').open){
+          await new Promise(resolve=>setTimeout(resolve,5000));
+          if(document.hidden||$('qualityUcmDialog').open)break;
+          result=await qualityUcmListPage(row);
+        }
+        if(!Array.isArray(result.calls))break;
+        qualityUcmWarmQueue.delete(key);
+      }catch{
+        // A missing employee mapping must not stop preparation for other employees.
+        qualityUcmWarmQueue.delete(key);
+      }
+    }
+  }finally{qualityUcmWarming=false}
 }
 function qualityUcmProjectLabel(call){
  const text=String(call.queue_name||'')+' '+String(call.call_name||'');
@@ -37,11 +89,27 @@ async function openQualityUcm(card,offset=0){
   $('qualityUcmList').textContent='Loading UCM calls...';$('qualityUcmStatus').textContent='';$('qualityUcmNext').disabled=true;$('qualityUcmPrevious').disabled=true;
   if(!dialog.open)dialog.showModal();
   try{
-    const result=await qualityUcmApi({action:'list',evaluation_id:row.id,offset});
+    const result=await qualityUcmListPage(row,offset);
     if(request!==qualityUcmRequest||!dialog.open)return;
     if(['pending','running','busy'].includes(result.status)){
-      $('qualityUcmList').textContent=result.message||'Waiting for the company connector...';
-      if(offset===0){qualityUcmPollStarted||=Date.now();if(Date.now()-qualityUcmPollStarted<120000)setTimeout(()=>{if(dialog.open&&request===qualityUcmRequest)openQualityUcm(card,offset)},5000);else $('qualityUcmStatus').textContent='The connector has not returned calls. Update and run it on the company computer, then reopen this window.'}return;
+      const state={
+        busy:'The connector is finishing another request. This window will retry automatically.',
+        pending:'Request queued. Waiting for the company connector to pick it up.',
+        running:'The connector is reading calls from UCM…'
+      };
+      $('qualityUcmList').textContent=state[result.status];
+      qualityUcmPollStarted||=Date.now();
+      if(Date.now()-qualityUcmPollStarted<120000){
+        setTimeout(()=>{if(dialog.open&&request===qualityUcmRequest)openQualityUcm(card,offset)},5000);
+      }else{
+        $('qualityUcmList').textContent='The connector has not returned these calls yet.';
+        const retry=document.createElement('button');
+        retry.type='button';
+        retry.textContent='Retry';
+        retry.onclick=()=>{qualityUcmPollStarted=0;openQualityUcm(card,offset)};
+        $('qualityUcmStatus').replaceChildren(retry);
+      }
+      return;
     }
     qualityUcmPollStarted=0;
     $('qualityUcmList').innerHTML=result.calls.length?result.calls.map(call=>`<div class="quality-ucm-choice" data-preview-id="${esc(call.external_id)}"><strong>${esc(qualityExactTime(call.started_at))} <span class="call-project">${esc(qualityUcmProjectLabel(call))}</span></strong><span>Extension ${esc(call.agent_extension||'—')} · ${esc(formatAudioTime(Number(call.talk_seconds||0)))}</span><small>Session: ${esc(call.session_id)}</small><div class="quality-ucm-actions"><button type="button" data-ucm-listen>▶ Play recording</button><button type="button" data-ucm-id="${esc(call.external_id)}">Select call</button></div><div data-ucm-audio-holder hidden><small data-ucm-audio-status role="status"></small><audio data-ucm-stream preload="none" hidden></audio><div class="quality-audio-player"><button type="button" data-ucm-toggle aria-label="Play or pause recording" disabled>▶</button><span data-ucm-clock>0:00 / 0:00</span><input type="range" data-ucm-seek min="0" max="1000" value="0" aria-label="Recording position" disabled><select data-ucm-speed aria-label="Playback speed"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><label data-recording-label hidden>Recording <select data-recording-segment></select></label></div></div>`).join(''):'<p>No answered calls are saved for this employee and date. Check UCM sync and extension mapping.</p>';
@@ -130,6 +198,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     try{const url=new URL($('qualityCdrUrl').value.trim());if(url.protocol!=='https:'||url.username||url.password)throw Error('Enter an HTTPS CDR URL without login details.');localStorage.setItem('quality-ucm-cdr-url',url.href);$('qualityCdrSettings').close();openQualityCdr()}catch(error){$('qualityCdrError').textContent=error.message||'Enter a valid HTTPS URL.'}
   };
 
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void warmQualityUcmCalls()});
   $('qualityUcmNext').onclick=()=>qualityUcmPage(50);$('qualityUcmPrevious').onclick=()=>qualityUcmPage(-50);
-  $('qualityUcmDialog').addEventListener('close',()=>{stopQualityRecordings();qualityUcmRequest++;qualityUcmPollStarted=0});
+  $('qualityUcmDialog').addEventListener('close',()=>{stopQualityRecordings();qualityUcmRequest++;qualityUcmPollStarted=0;void warmQualityUcmCalls()});
 });
