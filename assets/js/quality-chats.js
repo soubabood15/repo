@@ -7,7 +7,7 @@
   const columns=[
     ['ticket_number','TICKET NUMBER'],
     ['opened_at','FIRST OPENED DATE'],
-    ['first_response_at','FIRST RESPONSE TIME'],
+    ['delay_minutes','DELAY (MINUTES)'],
     ['mistake','Mistake'],
     ['mistake_type','type of mistake'],
     ['customer_suggestions','CUSTOMER SUGGESTIONS'],
@@ -61,7 +61,6 @@
 
   function displayValue(key,value){
     if(key==='opened_at')return value.slice(0,10);
-    if(key==='first_response_at')return value.slice(11,16);
     return value;
   }
 
@@ -69,10 +68,7 @@
     const display=displayValue(key,String(value??''));
     if(!display)return '';
     if(key==='opened_at')return new Date(display+'T00:00:00Z');
-    if(key==='first_response_at'){
-      const [hours,minutes]=display.split(':').map(Number);
-      return (hours*60+minutes)/1440;
-    }
+    if(key==='delay_minutes')return Number(display);
     return display;
   }
 
@@ -126,7 +122,7 @@
       const entry=Object.fromEntries(new FormData(evaluationForm));
       const openedDate=entry.opened_at;
       entry.opened_at=openedDate+'T00:00';
-      entry.first_response_at=entry.first_response_at?openedDate+'T'+entry.first_response_at:'';
+      entry.delay_minutes=entry.delay_minutes===''?null:Number(entry.delay_minutes);
       await request({entry});
       evaluationForm.reset();
       status.textContent='Evaluation saved.';
@@ -173,7 +169,7 @@
         if(!has_more)break;
       }
       sheet.getColumn('opened_at').numFmt='yyyy-mm-dd';
-      sheet.getColumn('first_response_at').numFmt='hh:mm';
+      sheet.getColumn('delay_minutes').numFmt='0';
       const bytes=await workbook.xlsx.writeBuffer();
       const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
       const link=document.createElement('a');
