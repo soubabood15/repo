@@ -5,9 +5,9 @@ import vm from 'node:vm';
 function setup(shifts={}){
   const nodes={shiftMsg:{},scheduleWeekDate:{value:'2026-10-04'},plannerDraftCount:{},plannerSaveAll:{}};
   const users=[{username:'a',role:'agent'},{username:'b',role:'agent'}];
-  const ctx=vm.createContext({window:{addEventListener(){}},$:(id)=>nodes[id],getAppControlValue:key=>shifts[key]||'',WEEKDAY_BY_DATE:['sun','mon','tue','wed','thu','fri','sat'],getScheduleUsers:()=>users,getWeekDates:()=>Array.from({length:7},(_,i)=>({value:`2026-10-${String(4+i).padStart(2,'0')}`})),confirm:()=>true,showMsg:()=>{}});
-  vm.runInContext(fs.readFileSync(new URL('../schedule-role-groups.js',import.meta.url),'utf8'),ctx);
-  vm.runInContext(fs.readFileSync(new URL('../shift-planner.js',import.meta.url),'utf8'),ctx);
+  const ctx=vm.createContext({window:{addEventListener(){}},$:(id)=>nodes[id],appControlCache:Object.entries(shifts).map(([key,value])=>({key,value})),getAppControlValue:key=>shifts[key]||'',WEEKDAY_BY_DATE:['sun','mon','tue','wed','thu','fri','sat'],getScheduleUsers:()=>users,getWeekDates:()=>Array.from({length:7},(_,i)=>({value:`2026-10-${String(4+i).padStart(2,'0')}`})),confirm:()=>true,showMsg:()=>{}});
+  vm.runInContext(fs.readFileSync(new URL('../assets/js/schedule-role-groups.js',import.meta.url),'utf8'),ctx);
+  vm.runInContext(fs.readFileSync(new URL('../assets/js/shift-planner.js',import.meta.url),'utf8'),ctx);
   vm.runInContext('renderShiftPlanner=()=>{}',ctx);
   return {ctx,users,nodes};
 }

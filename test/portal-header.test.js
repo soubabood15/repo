@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../ebook.html',import.meta.url),'utf8');
-const css=readFileSync(new URL('../portal-header.css',import.meta.url),'utf8');
+const css=readFileSync(new URL('../assets/css/portal-header.css',import.meta.url),'utf8');
 test('dedicated header stylesheet loads after legacy workspace rules',()=>{
   assert.ok(html.indexOf('portal-header.css?v=1')>html.indexOf('workspace.css?v=3'));
   const header=html.slice(html.indexOf('<div class="brand" id="workspaceHeader">'),html.indexOf('</div></nav>'));

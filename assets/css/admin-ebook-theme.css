@@ -1,0 +1,337 @@
+/* Match the eBook workspace while keeping the admin navigation and layout. */
+body.admin-ebook-theme {
+  --brand-blue: #087fc3;
+  --brand-blue-dark: #07669e;
+  --brand-blue-soft: #edf7fe;
+  --brand-blue-line: #d9e4ec;
+  --ui-accent: var(--brand-blue);
+  --ui-accent-soft: var(--brand-blue-soft);
+  --ui-blue: var(--brand-blue);
+  --ui-line: var(--brand-blue-line);
+  --ui-ink: #10243e;
+  --ui-muted: #51677e;
+  background: #eaf0f5 !important;
+  color: var(--ui-ink);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.admin-ebook-theme #app {
+  background: transparent !important;
+}
+
+.admin-ebook-theme :is(#adminSideMenu, .workspace-bar, .panel, .executive-hero) {
+  background: #fff !important;
+  border: 1px solid var(--ui-line) !important;
+}
+
+.admin-ebook-theme :is(.workspace-bar, .panel, .executive-hero) {
+  border-radius: 14px !important;
+  box-shadow: 0 3px 14px rgba(22, 48, 78, .045) !important;
+}
+
+.admin-ebook-theme :is(.admin-side-brand strong, .workspace-heading h1, .executive-intro h1) {
+  color: var(--ui-ink) !important;
+}
+
+.admin-ebook-theme :is(.admin-side-brand small, .workspace-heading p, .executive-intro p) {
+  color: var(--ui-muted) !important;
+}
+
+.admin-ebook-theme :is(.workspace-kicker, .executive-intro > span, .top-performer-label) {
+  color: var(--brand-blue-dark) !important;
+}
+
+.admin-ebook-theme #adminSideMenu :is(.tab, .admin-nav-group-toggle, .admin-sidebar-logout) {
+  color: var(--ui-ink) !important;
+  background: transparent !important;
+  border-radius: 11px;
+}
+
+.admin-ebook-theme #adminSideMenu :is(.tab, .admin-nav-group-toggle, .admin-sidebar-logout):hover {
+  background: var(--brand-blue-soft) !important;
+}
+
+.admin-ebook-theme #adminSideMenu .tab.active,
+.admin-ebook-theme #adminSideMenu .tab.active:hover,
+.admin-ebook-theme :is(.panel .primary, .executive-intro button) {
+  background: var(--brand-blue-dark) !important;
+  color: #fff !important;
+  border-radius: 11px !important;
+}
+
+.admin-ebook-theme :is(.top-performer-card, .workspace-menu-toggle, .workspace-refresh) {
+  background: var(--brand-blue-soft) !important;
+  border-color: var(--ui-line) !important;
+  color: var(--brand-blue-dark) !important;
+}
+
+.admin-ebook-theme .top-performer-card :is(strong, small, b, i) {
+  color: var(--ui-ink) !important;
+}
+
+.admin-ebook-theme :is(button, a):focus-visible {
+  outline: 2px solid var(--brand-blue-dark);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  body.admin-ebook-theme {
+    background: #f2f5f8 !important;
+  }
+}
+
+body.admin-ebook-theme {
+  --admin-sidebar: #0d324d;
+  background: #f2f5f8 !important;
+}
+
+body.admin-ebook-theme #app {
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: 18px 32px;
+  width: calc(100% - 40px) !important;
+  max-width: none !important;
+  margin: 0 auto !important;
+  padding: 24px 0 32px !important;
+}
+
+body.admin-ebook-theme.admin-sidebar-hidden #app {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-ebook-theme #app .workspace-bar {
+  grid-area: 1 / 1 / 2 / -1;
+  position: relative;
+  justify-content: flex-start;
+  min-height: 76px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.admin-portal-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: #10243e;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+.admin-portal-wordmark span {
+  color: #087fc3;
+  font-size: 14px;
+}
+
+.admin-ebook-theme .workspace-actions {
+  margin-left: auto;
+}
+
+.admin-ebook-theme .admin-header-logout {
+  min-height: 42px !important;
+  margin: 0 !important;
+  padding: 0 17px !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  background: #207db8 !important;
+  color: #fff !important;
+}
+
+.admin-ebook-theme #adminSideMenu {
+  grid-area: 2 / 1;
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 14px 10px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--admin-sidebar) !important;
+}
+
+.admin-ebook-theme.admin-sidebar-hidden #adminSideMenu {
+  display: none !important;
+}
+
+.admin-ebook-theme #adminSideMenu .admin-side-brand {
+  border-color: #ffffff24 !important;
+}
+
+.admin-ebook-theme #adminSideMenu :is(.admin-side-brand strong, .admin-nav-group-toggle, .tab) {
+  color: #d9e9f4 !important;
+}
+
+.admin-ebook-theme #adminSideMenu .admin-side-brand small {
+  color: #aac8dc !important;
+}
+
+.admin-ebook-theme #adminSideMenu :is(.tab, .admin-nav-group-toggle):hover {
+  background: #19445f !important;
+}
+
+.admin-ebook-theme #adminSideMenu .tab.active,
+.admin-ebook-theme #adminSideMenu .tab.active:hover {
+  background: #207db8 !important;
+  color: #fff !important;
+}
+
+.admin-ebook-theme #app > .panel {
+  grid-area: 2 / 2;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.admin-ebook-theme.admin-sidebar-hidden #app > .panel {
+  grid-column: 1;
+}
+
+.admin-ebook-theme #app > #dashboard {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.admin-ebook-theme .executive-hero {
+  min-height: 0;
+  padding: 22px;
+  box-shadow: none !important;
+}
+
+.admin-ebook-theme .executive-intro h1 {
+  font-size: clamp(24px, 3vw, 30px);
+}
+
+.admin-ebook-theme .executive-metrics {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 18px 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+}
+
+.admin-ebook-theme .executive-metrics > button {
+  min-height: 90px !important;
+  padding: 16px 22px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.admin-ebook-theme .executive-metrics > button + button {
+  border-top: 1px solid var(--ui-line) !important;
+}
+
+.admin-ebook-theme .executive-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.admin-ebook-theme .executive-panel {
+  border-color: var(--ui-line);
+  border-radius: 14px;
+}
+
+@media (max-width: 760px) {
+  body.admin-ebook-theme #app {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 20px) !important;
+    gap: 12px;
+    padding-top: 10px !important;
+  }
+
+  .admin-ebook-theme #app > .panel {
+    grid-column: 1;
+  }
+
+  .admin-ebook-theme #app .workspace-bar {
+    gap: 8px;
+    padding: 10px !important;
+    z-index: 230;
+  }
+
+  .admin-ebook-theme .workspace-heading :is(.workspace-kicker, p),
+  .admin-ebook-theme .workspace-date {
+    display: none;
+  }
+
+  .admin-ebook-theme .workspace-heading h1 {
+    font-size: 15px !important;
+  }
+
+  .admin-portal-wordmark {
+    font-size: 18px;
+  }
+
+  .admin-portal-wordmark span {
+    font-size: 11px;
+  }
+
+  .admin-ebook-theme #adminSideMenu {
+    position: fixed !important;
+    inset: 88px auto 10px 10px !important;
+    width: min(280px, 85vw) !important;
+    overflow-y: auto !important;
+    z-index: 220 !important;
+  }
+
+  .admin-ebook-theme:not(.admin-sidebar-hidden) .admin-menu-backdrop {
+    inset: 88px 0 0;
+  }
+}
+
+.admin-ebook-theme .workspace-menu-toggle svg path {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform .22s ease, opacity .16s ease;
+}
+
+.admin-ebook-theme .workspace-menu-toggle[aria-expanded="true"] path:first-child {
+  transform: translateY(6px) rotate(45deg);
+  transform-origin: 12px 6px;
+}
+
+.admin-ebook-theme .workspace-menu-toggle[aria-expanded="true"] path:nth-child(2) {
+  opacity: 0;
+}
+
+.admin-ebook-theme .workspace-menu-toggle[aria-expanded="true"] path:last-child {
+  transform: translateY(-6px) rotate(-45deg);
+  transform-origin: 12px 18px;
+}
+
+.admin-ebook-theme:not(.admin-sidebar-hidden) #adminSideMenu {
+  animation: adminSidebarEnter .24s ease-out both;
+}
+
+@keyframes adminSidebarEnter {
+  from { opacity: 0; translate: -10px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-ebook-theme .workspace-menu-toggle svg path {
+    transition: none;
+  }
+
+  .admin-ebook-theme:not(.admin-sidebar-hidden) #adminSideMenu {
+    animation: none;
+  }
+}
+
+.admin-ebook-theme #adminSideMenu .admin-side-brand {
+  min-height: 0;
+  padding: 8px 6px 14px !important;
+}
+
+.admin-ebook-theme #adminSidebarName {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}

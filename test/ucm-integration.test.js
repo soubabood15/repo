@@ -9,14 +9,14 @@ import {EventEmitter} from 'node:events';
 import worker from '../worker.js';
 import {connectorHeaders,startQueueConnector} from '../connector/ucm-queue-runtime.mjs';
 import {UcmOutbox} from '../connector/ucm-outbox.mjs';
-import {ucmKpiScores} from '../ucm-kpi.js';
-import {ucmTimestamp} from '../ucm-core.js';
-import {finishDailyUcmSync,ucmMonthWindow} from '../ucm-retention.js';
-import {recordFirstQueueLogin} from '../ucm-hr-attendance.js';
-import {normalizeLiveSnapshot} from '../ucm-live.js';
+import {ucmKpiScores} from '../server/ucm-kpi.js';
+import {ucmTimestamp} from '../server/ucm-core.js';
+import {finishDailyUcmSync,ucmMonthWindow} from '../server/ucm-retention.js';
+import {recordFirstQueueLogin} from '../server/ucm-hr-attendance.js';
+import {normalizeLiveSnapshot} from '../server/ucm-live.js';
 import {queueEventsFromStatus} from '../connector/ucm-api.mjs';
-import {resolveUcmEmployee,effectiveUcmMappings} from '../ucm-mapping.js';
-import {verifyQueueLogout} from '../ucm-checkout.js';
+import {resolveUcmEmployee,effectiveUcmMappings} from '../server/ucm-mapping.js';
+import {verifyQueueLogout} from '../assets/js/ucm-checkout.js';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 test('checkout checks only the authenticated employee and supports automatic extension mapping',async()=>{
   const f=fixture();try{

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('../hr-live-dom.js',import.meta.url),'utf8');
+const source=readFileSync(new URL('../assets/js/hr-live-dom.js',import.meta.url),'utf8');
 class NodeFixture{
   constructor(doc,tag=null,attrs={},children=[],text=''){this.ownerDocument=doc;this.nodeType=tag?1:3;this.tagName=tag?.toUpperCase();this.attrs=new Map(Object.entries(attrs));this.childNodes=[];this.parentNode=null;this.nodeValue=text;this.value=attrs.value||'';for(const child of children){child.parentNode=this;this.childNodes.push(child)}}
   get id(){return this.getAttribute('id')||''}get attributes(){return [...this.attrs].map(([name,value])=>({name,value}))}get firstChild(){return this.childNodes[0]||null}get nextSibling(){return this.parentNode?.childNodes[this.parentNode.childNodes.indexOf(this)+1]||null}get options(){return this.childNodes.filter(n=>n.tagName==='OPTION')}get type(){return this.getAttribute('type')||'text'}
@@ -41,12 +41,12 @@ test('byte-identical markup is not even parsed again',()=>{
   assert.equal(live.html(root,'same'),true);const original=root.firstChild;const writes=doc.writes;assert.equal(live.html(root,'same'),false);assert.equal(doc.parses,1);assert.equal(doc.writes,writes);assert.equal(root.firstChild,original);
 });
 test('revision refresh does not blank loaded insights or retain navigation animations',()=>{
-  const hr=readFileSync(new URL('../hr.js',import.meta.url),'utf8'),employee=readFileSync(new URL('../employee-hr.js',import.meta.url),'utf8');
+  const hr=readFileSync(new URL('../assets/js/hr.js',import.meta.url),'utf8'),employee=readFileSync(new URL('../assets/js/employee-hr.js',import.meta.url),'utf8');
   const load=hr.slice(hr.indexOf('function load('),hr.indexOf('async function check(){'));
   assert.doesNotMatch(load,/state\.analytics=null|state\.requests=null/);assert.match(hr,/animationend.*hr-entering/);assert.doesNotMatch(employee,/node\.innerHTML=/);assert.match(employee,/NewtelLiveDom\.html\(node/);
 });
 test('unchanged markup still restores attendance controls after a failed punch',()=>{
-  const employee=readFileSync(new URL('../employee-hr.js',import.meta.url),'utf8'),buttons=[{dataset:{hrPunch:'in'},disabled:true},{dataset:{hrPunch:'out'},disabled:true}],node={querySelectorAll:()=>buttons};
+  const employee=readFileSync(new URL('../assets/js/employee-hr.js',import.meta.url),'utf8'),buttons=[{dataset:{hrPunch:'in'},disabled:true},{dataset:{hrPunch:'out'},disabled:true}],node={querySelectorAll:()=>buttons};
   const context=vm.createContext({employeeHrState:{day:'2026-10-05',shift:'08:00 - 17:00',attendance:null},document:{getElementById:()=>node},employeeHrEsc:String,employeeHrTime:()=>'',NewtelLiveDom:{html:()=>false},updateEmployeeWork(){},renderEmployeeHrProfile(){},showEmployeeHrAction(){}});
   vm.runInContext(employee.slice(employee.indexOf('function renderEmployeeHr('),employee.indexOf('function employeeHrRequestHistory(')),context);context.renderEmployeeHr();assert.equal(buttons[0].disabled,false);assert.equal(buttons[1].disabled,true);
 });

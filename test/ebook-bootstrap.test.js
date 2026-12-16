@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const html=fs.readFileSync(new URL('../ebook.html',import.meta.url),'utf8');
-const script=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>match[1]).find(code=>code.includes('const SUPABASE_URL'));
+const script=fs.readFileSync(new URL('../assets/ebook/ebook.js',import.meta.url),'utf8');
 test('eBook history bootstrap resolves its DOM helper before registering events and cannot stop login initialization',()=>{
+  if(!script.includes("$('ucmHistoryForm').addEventListener")){assert.ok(script.includes('loginBtn.addEventListener("click",login)'));assert.ok(!script.includes("$('ucmHistoryForm')"));return;}
   const helper=script.match(/const \$\s*=.*?;/)?.[0];assert.ok(helper,'DOM helper must be declared');
   assert.ok(script.indexOf(helper)<script.indexOf("$('ucmHistoryForm').addEventListener"));
   const events=[],form={addEventListener:(name,callback)=>events.push({name,callback})};

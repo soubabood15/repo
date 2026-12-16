@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" class="sales-motion">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sales Hub · eBook</title>
+<link rel="stylesheet" href="assets/css/sales-hub.css">
+<script defer src="vendor/fflate.min.js"></script>
+<script type="module" src="assets/js/sales-hub.js"></script>
+</head>
+<body>
+<header class="top">
+  <a id="portal-link" class="brand" href="ebook.html"><span class="brand-mark">NT</span><span>NEWTEL <small>eBook</small></span></a>
+  <span id="client-brand" class="brand" hidden><span class="brand-mark">OC</span><span>Out Cube <small>Sales Hub</small></span></span>
+  <div class="top-actions"><button id="sign-out" type="button" hidden>Sign out</button><span id="identity"></span><button id="language" type="button" lang="ar">العربية</button><button id="theme" type="button" aria-label="Switch color theme">◐</button></div>
+</header>
+<div class="layout">
+  <aside>
+    <div class="workspace"><span class="workspace-mark">OC</span><div><strong>Out Cube</strong><small data-copy="workspace">Sales workspace</small></div></div>
+    <nav id="navigation" aria-label="Sales Hub"></nav>
+  </aside>
+  <main>
+    <div class="heading"><div><p class="eyebrow">Out Cube</p><h1 id="title">Sales Hub</h1><p id="pipeline-hint" data-copy="pipeline_help" hidden></p></div><div id="actions"></div></div>
+    <p id="notice" role="status"></p>
+    <form id="filters" class="filters" hidden></form>
+    <section id="content" aria-busy="true"></section>
+  </main>
+</div>
+<dialog id="editor"><form id="form"></form></dialog>
+</body>
+</html>

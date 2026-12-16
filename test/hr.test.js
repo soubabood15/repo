@@ -5,10 +5,10 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
-import {hrDay,hrDateOffset,hrShiftWindow,hrShiftValue,hrAttendanceStatus,hrPresence,canManageHr,hrLeaveWindow,hrWorkSummary,hrNextWeek} from '../hr-core.js';
-import {createHrHandler,cleanupHrFiles} from '../hr-service.js';
-import {HR_RESOURCES,defaultHrPermissions} from '../hr-permissions.js';
-import {attendanceExportRows,downloadAttendanceExcel} from '../hr-export.js';
+import {hrDay,hrDateOffset,hrShiftWindow,hrShiftValue,hrAttendanceStatus,hrPresence,canManageHr,hrLeaveWindow,hrWorkSummary,hrNextWeek} from '../server/hr-core.js';
+import {createHrHandler,cleanupHrFiles} from '../server/hr-service.js';
+import {HR_RESOURCES,defaultHrPermissions} from '../server/hr-permissions.js';
+import {attendanceExportRows,downloadAttendanceExcel} from '../assets/js/hr-export.js';
 
 function fixture(){
   const directory=mkdtempSync(join(tmpdir(),'newtel-hr-test-')),file=join(directory,'fixture.sqlite');
@@ -203,11 +203,12 @@ test('real SQLite: sick leave upload validates actual content, private attachmen
 
 test('HR frontend has mobile-safe navigation, employee login hook and private storage guard; all new browser scripts parse',()=>{
   const ebook=readFileSync(new URL('../ebook.html',import.meta.url),'utf8'),worker=readFileSync(new URL('../worker.js',import.meta.url),'utf8');
-  assert.match(ebook,/function animateBrandWelcome\(user\)\{\s*if\(typeof loadEmployeeHr/);
+  const ebookScript=readFileSync(new URL('../assets/ebook/ebook.js',import.meta.url),'utf8');
+  assert.match(ebookScript,/function animateBrandWelcome\(user\)\{\s*if\(typeof loadEmployeeHr/);
   assert.match(ebook,/data-portal-view="home"[^>]*id="employeeHrCard"|id="employeeHrCard"[^>]*data-portal-view="home"/);
   assert.match(worker,/rest\.split\('\/'\)\.includes\('hr-sick-leaves'\)/);
-  const css=readFileSync(new URL('../hr.css',import.meta.url),'utf8');assert.match(css,/@media\(max-width:760px\)/);assert.match(css,/safe-area-inset-bottom/);assert.match(css,/min-height:48px/);assert.match(css,/\[hidden\].*display:none!important/);
-  for(const name of ['hr-auth.js','employee-hr.js'])new vm.Script(readFileSync(new URL('../'+name,import.meta.url),'utf8'));
+  const css=readFileSync(new URL('../assets/css/hr.css',import.meta.url),'utf8');assert.match(css,/@media\(max-width:760px\)/);assert.match(css,/safe-area-inset-bottom/);assert.match(css,/min-height:48px/);assert.match(css,/\[hidden\].*display:none!important/);
+  for(const name of ['assets/js/hr-auth.js','assets/js/employee-hr.js'])new vm.Script(readFileSync(new URL('../'+name,import.meta.url),'utf8'));
 });
 
 test('revision-only employee checks detect warnings, acknowledgment and deletion without exposing anyone else',async()=>{
@@ -239,7 +240,7 @@ test('sick-leave deletion removes the exception, audits it, and safely retries a
 function browserFixture(call){
   const listeners={},intervals=[];
   const context=vm.createContext({currentUser:{username:'agent-one'},NewtelHrApi:{call},document:{hidden:false,getElementById:()=>null,addEventListener:(name,fn)=>listeners[name]=fn},addEventListener:(name,fn)=>listeners[name]=fn,setInterval:(fn,ms)=>intervals.push({fn,ms}),NewTelIdle:{isPaused:()=>false},Promise,Date});
-  vm.runInContext(readFileSync(new URL('../employee-hr.js',import.meta.url),'utf8'),context);context.renderEmployeeHr=()=>{};
+  vm.runInContext(readFileSync(new URL('../assets/js/employee-hr.js',import.meta.url),'utf8'),context);context.renderEmployeeHr=()=>{};
   return {context,listeners,intervals};
 }
 test('employee polls only one revision, updates on change and suspends background/idle database calls',async()=>{
@@ -257,9 +258,9 @@ test('forced post-punch refresh queues behind an old fetch and cannot replace th
   assert.equal(reads,2);assert.equal(renders,1);assert.equal(vm.runInContext('employeeHrState.attendance.punch_in',context),'server-new');
 });
 test('HR automatic refresh retains dirty form/cell nodes and mobile file inputs remain attached',()=>{
-  const source=readFileSync(new URL('../hr.js',import.meta.url),'utf8');
+  const source=readFileSync(new URL('../assets/js/hr.js',import.meta.url),'utf8');
   assert.match(source,/NewtelLiveDom\.html\(holder/);assert.doesNotMatch(source,/dirtyForm\.remove|cells\.forEach\(node=>node\.remove/);
-  const employee=readFileSync(new URL('../employee-hr.js',import.meta.url),'utf8');assert.match(employee,/setAttribute\('data-live-preserve'/);assert.doesNotMatch(employee,/retained.*\.remove\(\)/);assert.match(employee,/employeeHrState=\{\.\.\.employeeHrState,\.\.\.result\}/);
+  const employee=readFileSync(new URL('../assets/js/employee-hr.js',import.meta.url),'utf8');assert.match(employee,/setAttribute\('data-live-preserve'/);assert.doesNotMatch(employee,/retained.*\.remove\(\)/);assert.match(employee,/employeeHrState=\{\.\.\.employeeHrState,\.\.\.result\}/);
 });
 
 test('hourly leave adjusts required work and lateness without inventing hours; overnight and overlaps are handled',()=>{
@@ -332,7 +333,7 @@ test('monthly analysis uses Agent360 data and real late punches, never invents K
 });
 
 test('HR interfaces are English, dedicated profile requests and animated right navigation remain accessible',()=>{
-  for(const name of ['hr.html','hr.js','employee-hr.js','hr-auth.js'])assert.doesNotMatch(readFileSync(new URL('../'+name,import.meta.url),'utf8'),/[\u0600-\u06ff]/);
-  const html=readFileSync(new URL('../hr.html',import.meta.url),'utf8'),css=readFileSync(new URL('../hr.css',import.meta.url),'utf8'),ebook=readFileSync(new URL('../ebook.html',import.meta.url),'utf8');
+  for(const name of ['hr.html','assets/js/hr.js','assets/js/employee-hr.js','assets/js/hr-auth.js'])assert.doesNotMatch(readFileSync(new URL('../'+name,import.meta.url),'utf8'),/[\u0600-\u06ff]/);
+  const html=readFileSync(new URL('../hr.html',import.meta.url),'utf8'),css=readFileSync(new URL('../assets/css/hr.css',import.meta.url),'utf8'),ebook=readFileSync(new URL('../ebook.html',import.meta.url),'utf8');
   assert.match(html,/aria-controls="hrSidebar"/);assert.match(html,/data-view="performance"/);assert.match(html,/data-view="lateness"/);assert.match(css,/prefers-reduced-motion/);assert.match(css,/\.hr-sidebar\{[^}]*right:0/);assert.match(ebook,/id="employeeHrProfile"/);
 });

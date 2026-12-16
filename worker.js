@@ -1,18 +1,26 @@
+import {manualKpiFields} from './server/monthly-kpi.js';
+import {createEbookTasksHandler} from './server/ebook-tasks.js';
+import {salesHubRoute} from './server/sales-hub.js';
+export {QualityAudioRelay} from './server/quality-audio-relay.js';
+import {createQualityAudioHandler} from './server/quality-audio.js';
+import {cleanupQualityCalls} from './server/quality-ucm-jobs.js';
+import {createQualityUcmHandler} from './server/quality-ucm.js';
+import {createQualityChatHandler} from './server/quality-chat-evaluations.js';
 import bcrypt from "bcryptjs";
-import {aggregateQueueDay,ammanDateKey,normalizeCdr,normalizeQueueEvent} from "./ucm-core.js";
-import {createHrHandler,cleanupHrFiles} from './hr-service.js';
-import {authorizeUcmIngest,ucmBodyHash} from './ucm-ingest-auth.js';
-import {ucmKpiScores} from './ucm-kpi.js';
-import {hrShiftValue} from './hr-core.js';
-import {recordFirstQueueLogin} from './ucm-hr-attendance.js';
-import {createUcmLiveHandler} from './ucm-live.js';
-import {resolveUcmEmployee,loadUcmMappings} from './ucm-mapping.js';
-import {ucmRepairDownload} from './ucm-repair-download.js';
-import {ucmPresence} from './ucm-presence.js';
-import {createUcmDayHandler} from './ucm-day-cache.js';
-import {cleanupDayPreviews} from './ucm-day-preview.js';
+import {aggregateQueueDay,ammanDateKey,normalizeCdr,normalizeQueueEvent} from "./server/ucm-core.js";
+import {createHrHandler,cleanupHrFiles} from './server/hr-service.js';
+import {authorizeUcmIngest,ucmBodyHash} from './server/ucm-ingest-auth.js';
+import {ucmKpiScores} from './server/ucm-kpi.js';
+import {hrShiftValue} from './server/hr-core.js';
+import {recordFirstQueueLogin} from './server/ucm-hr-attendance.js';
+import {createUcmLiveHandler} from './server/ucm-live.js';
+import {resolveUcmEmployee,loadUcmMappings} from './server/ucm-mapping.js';
+import {ucmRepairDownload} from './server/ucm-repair-download.js';
+import {ucmPresence} from './server/ucm-presence.js';
+import {createUcmDayHandler} from './server/ucm-day-cache.js';
+import {cleanupDayPreviews} from './server/ucm-day-preview.js';
 import {flattenCdrPayload} from './connector/ucm-cdr-format.mjs';
-import {finishDailyUcmSync,ucmMonthWindow} from './ucm-retention.js';
+import {finishDailyUcmSync,ucmMonthWindow} from './server/ucm-retention.js';
 const TABLES = new Set([
   "admin_live_daily_logs","admin_live_pings","agent_kpi_monthly","agent_sessions","app_control",
   "cases","ebook_permissions","ebook_sessions","groups","icon7_items","knowledge_change_requests",
@@ -109,6 +117,27 @@ async function currentAccount(request, env) {
   const payload=await verifyJwt(env,auth.slice(7)); if(!payload?.sub)return null;
   const account=await env.trainer_kb.prepare("SELECT * FROM auth_accounts WHERE id=? AND active=1").bind(payload.sub).first();
   return account?{account,payload}:null;
+}
+
+async function salesClientRestriction(request,env,url) {
+  if(!request.headers.has('Authorization'))return null;
+  const auth=await currentAccount(request,env);
+  if(!auth)return null;
+  let profile;
+  try{
+    profile=await env.trainer_kb.prepare(`SELECT t.id,t.full_name,t.username,t.role,t.active,t.auth_user_id
+      FROM sh_members m JOIN trainer_users t ON t.auth_user_id=m.user_id
+      WHERE m.user_id=? AND m.role='client'`).bind(auth.account.id).first();
+  }catch(error){
+    if(/no such table: sh_members/i.test(error.message))return null;
+    throw error;
+  }
+  if(!profile)return null;
+  const origin=request.headers.get('Origin')||'*';
+  if(request.method==='GET'&&url.pathname==='/rest/v1/trainer_users'&&url.searchParams.get('auth_user_id')==='eq.'+auth.account.id){
+    return json([{...profile,active:Boolean(profile.active)}],200,{'Cache-Control':'no-store'},origin);
+  }
+  return json({message:'This account is limited to Sales Hub.'},403,{'Cache-Control':'no-store'},origin);
 }
 
 async function issueSession(env, account) {
@@ -221,7 +250,7 @@ export async function swapScheduleError(db,swap){
   const day=['sun','mon','tue','wed','thu','fri','sat'][new Date(date+'T12:00:00Z').getUTCDay()];
   for(const username of [swap.requester_username,swap.target_username]){
     const exact=await db.prepare('SELECT value FROM app_control WHERE key=?').bind(`shift_${username}_${date}`).first();
-    const weekly=exact?.value?null:await db.prepare('SELECT value FROM app_control WHERE key=?').bind(`shift_${username}_${day}`).first();
+    const weekly=exact?null:await db.prepare('SELECT value FROM app_control WHERE key=?').bind(`shift_${username}_${day}`).first();
     const shift=String(exact?.value||weekly?.value||'').trim().toLowerCase();
     if(!shift)return 'Both agents must have saved shifts for this day';
     if(['off','day off','اوف','أوف'].includes(shift))return 'OFF days cannot be swapped';
@@ -255,24 +284,39 @@ async function rest(request, env, url, table) {
   if((['ucm_cdr','ucm_queue_events','ucm_agent_daily'].includes(table)&&['POST','PATCH'].includes(method))||(table==='agent_kpi_monthly'&&method==='PATCH'))return json({message:'Live UCM data cannot be published manually.'},403,{},origin);
   if(['trainer_users','app_control'].includes(table)&&!(await requireAdmin(request,env)))return json({message:'Administrator access required'},403,{},origin);
   if(table==="shift_swap_requests"&&method==="DELETE"&&!(await requireAdmin(request,env)))return json({message:"Administrator access required"},403,{},origin);
-  if(table==="quality_calls"&&method==="DELETE"&&!(await requireAdmin(request,env)))return json({message:"Administrator access required"},403,{},origin);
+  if(table==="quality_calls"&&method==="DELETE"&&!(await requireAdmin(request,env))){
+    const auth=await currentAccount(request,env);
+    const profile=auth&&await env.trainer_kb.prepare("SELECT role FROM trainer_users WHERE auth_user_id=? AND active=1").bind(auth.account.id).first();
+    if(!['trainer','quality'].includes(String(profile?.role||'').trim().toLowerCase())||url.searchParams.get('source_type')!=='eq.manual_reference'||!/^eq\.[^,()]+$/.test(url.searchParams.get('id')||''))return json({message:"Only individual manual evaluations can be deleted by Quality or Trainer accounts"},403,{},origin);
+  }
   if(UCM_ADMIN_TABLES.has(table)&&!(await requireAdmin(request,env)))return json({message:"Administrator access required"},403,{},origin);
   if (method === "POST") {
     const input = await request.json();
-    const rows = Array.isArray(input) ? input : [input];
+    let rows = Array.isArray(input) ? input : [input];
     if(table==='agent_kpi_monthly'){
       if(!rows.length||rows.length>500)return json({message:'Upload between 1 and 500 historical readings'},400,{},origin);
       const admin=await currentAccount(request,env),profiles=new Map(),current=ammanDateKey().slice(0,7);
-      for(const row of rows){
+      const entry = url.searchParams.get('entry');
+      const manual = entry === 'manual';
+      const linkedQuality = manual || entry === 'report';
+      const validated = [];
+      for(let row of rows){
+        if(!row || typeof row !== 'object')return json({message:'Invalid KPI reading'},400,{},origin);
         if(!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(row.period_start||'')||row.period_start<'2000-01-01'||row.period_start.slice(0,7)>current)return json({message:'Future reporting months cannot be published'},400,{},origin);
+        if(manual){
+          row=manualKpiFields(row,current);
+          if(!row)return json({message:'Enter valid offered calls, answered calls, handling, response and productivity.'},400,{},origin);
+        }
         if(typeof row.username!=='string'||!row.username.trim()||!Number.isFinite(row.total_calls)||row.total_calls<=0)return json({message:'A linked employee and valid call totals are required'},400,{},origin);
         if(!Number.isFinite(row.response_score)||!Number.isFinite(row.handling_score))return json({message:'Valid response and handling scores are required'},400,{},origin);
         for(const name of ['total_calls','answered_calls','abandoned_calls','quality_score','response_score','handling_score','productivity_score','answer_rate_score','kpi_score','abandoned_rate','average_wait_seconds','average_talk_seconds','active_days','total_break_seconds','break_count'])if(row[name]!=null&&(!Number.isFinite(row[name])||row[name]<0))return json({message:'Invalid numerical performance value'},400,{},origin);
         const profile=await env.trainer_kb.prepare('SELECT username,auth_user_id,full_name FROM trainer_users WHERE lower(trim(username))=lower(trim(?)) AND active=1').bind(row.username).first();
         if(!profile?.auth_user_id)return json({message:'Active linked employee not found'},400,{},origin);
         profiles.set(row,profile);
+        validated.push(row);
       }
-      for(const row of rows){const profile=profiles.get(row);delete row.id;row.username=profile.username;row.auth_user_id=profile.auth_user_id;row.agent_name=profile.full_name||profile.username;row.imported_by=admin.account.id;row.updated_at=new Date().toISOString();row.details={...(row.details&&typeof row.details==='object'?row.details:{}),source:'kpi_analyzer',automatic:false};}
+      rows=validated;
+      for(const row of rows){const profile=profiles.get(row);delete row.id;row.username=profile.username;row.auth_user_id=profile.auth_user_id;row.agent_name=profile.full_name||profile.username;row.imported_by=admin.account.id;row.updated_at=new Date().toISOString();row.details={...(row.details&&typeof row.details==='object'?row.details:{}),source:'kpi_analyzer',automatic:false,manual_entry:linkedQuality};}
     }
     const written = [];
     for (const source of rows) {
@@ -294,7 +338,7 @@ async function rest(request, env, url, table) {
     if(table==='agent_kpi_monthly'){
       for(const month of new Set(rows.map(row=>row.period_start.slice(0,7))))await env.trainer_kb.prepare("INSERT INTO app_control(key,value) VALUES(?,'complete') ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE app_control.value IS NOT excluded.value").bind('ucm_month_ready_'+month).run();
       await env.trainer_kb.prepare("INSERT INTO app_control(key,value) VALUES('hr_revision','1') ON CONFLICT(key) DO UPDATE SET value=CAST(COALESCE(app_control.value,'0') AS INTEGER)+1").run();
-      await bumpUcmCursor(env);
+      if(rows.some(row=>!row.details.manual_entry))await bumpUcmCursor(env);
     }
     return json((request.headers.get("Prefer") || "").includes("return=representation") ? written : null, 201, {}, origin);
   }
@@ -325,6 +369,18 @@ async function requireAdmin(request,env){
   const profile=await env.trainer_kb.prepare("SELECT id,username,role,active FROM trainer_users WHERE auth_user_id=? AND active=1").bind(auth.account.id).first();
   return profile&&String(profile.role).toLowerCase()==="admin"?{...auth,profile}:null;
 }
+const qualityAudioRoute=createQualityAudioHandler({json,authenticate:async(request,env)=>{
+  const auth=await currentAccount(request,env);if(!auth)return null;
+  return env.trainer_kb.prepare('SELECT role FROM trainer_users WHERE auth_user_id=? AND active=1').bind(auth.account.id).first();
+}});
+const qualityUcmRoute=createQualityUcmHandler({json,authenticate:async(request,env)=>{
+  const auth=await currentAccount(request,env);if(!auth)return null;
+  return env.trainer_kb.prepare('SELECT role FROM trainer_users WHERE auth_user_id=? AND active=1').bind(auth.account.id).first();
+}});
+const qualityChatRoute=createQualityChatHandler({json,authenticate:async(request,env)=>{
+  const auth=await currentAccount(request,env);if(!auth)return null;
+  return env.trainer_kb.prepare('SELECT username,role FROM trainer_users WHERE auth_user_id=? AND active=1').bind(auth.account.id).first();
+}});
 const hrRoute=createHrHandler({json,hashPassword:password=>bcrypt.hash(password,12),authenticate:async(request,env)=>{
   const auth=await currentAccount(request,env);if(!auth)return null;
   const profile=await env.trainer_kb.prepare('SELECT id,username,full_name,role FROM trainer_users WHERE auth_user_id=? AND active=1').bind(auth.account.id).first();
@@ -378,6 +434,7 @@ async function signedObjectUrl(env,url,bucket,path,seconds=300){
 
 async function storageRoute(request,env,url){
   const origin=request.headers.get("Origin")||"*", prefix="/storage/v1/object/", rest=decodeURIComponent(url.pathname.slice(prefix.length));
+  if(rest.split('/').includes('accounting'))return json({message:'Access to retired attachments is blocked'},403,{},origin);
   if(rest.split('/').includes('hr-sick-leaves'))return json({message:'Use the private HR attachment endpoint'},403,{},origin);
   if(rest.split('/').includes('ucm'))return json({message:'Use the authorized UCM performance endpoint'},403,{},origin);
   if(url.pathname.startsWith(prefix+"sign/")&&request.method==="POST"){
@@ -398,6 +455,7 @@ async function storageRoute(request,env,url){
   if(request.method==="DELETE"){
     if(!(await currentAccount(request,env)))return json({message:"Invalid token"},401,{},origin);
     const slash=rest.indexOf("/"), bucket=slash<0?rest:rest.slice(0,slash), body=await request.json(), prefixes=Array.isArray(body.prefixes)?body.prefixes:[];
+    if(prefixes.some(path=>`${bucket}/${path}`.split('/').includes('accounting')))return json({message:'Accounting attachments cannot be deleted through generic storage'},403,{},origin);
     await Promise.all(prefixes.map(path=>env.trainer_kb_files.delete(`${bucket}/${path}`))); return json([],200,{},origin);
   }
   return json({message:"Storage route not found"},404,{},origin);
@@ -570,6 +628,7 @@ async function cloudflareUsage(request,env){
   return json({d1_bytes:d1Bytes,r2_bytes:r2Bytes,total_rows:totalRows,live_rows:liveRows,row_counts:rowCounts,score,level,checked_at:new Date().toISOString()},200,{"Cache-Control":"no-store"},origin);
 }
 
+const ebookTasks = createEbookTasksHandler({json,currentAccount,ammanDateKey});
 const ucmLive=createUcmLiveHandler({json,requireAdmin,getShift:ucmShiftFor});
 const ucmDays=createUcmDayHandler({json,authenticate:async(request,env)=>{
   const auth=await currentAccount(request,env);if(!auth)return null;
@@ -579,9 +638,43 @@ const ucmDays=createUcmDayHandler({json,authenticate:async(request,env)=>{
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (request.method === "OPTIONS" && url.pathname === "/functions/v1/quality-chat-evaluations") {
+      return new Response(null,{status:204,headers:{
+        ...cors(request.headers.get("Origin")||"*"),
+        "Access-Control-Allow-Headers":"Authorization, Content-Type",
+        "Access-Control-Allow-Methods":"GET, POST, PATCH, DELETE, OPTIONS"
+      }});
+    }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request.headers.get("Origin") || "*") });
     try {
+      if (url.pathname.startsWith("/functions/v1/sales-hub/")) return await salesHubRoute(request,env,url,currentAccount,cors);
       if (url.pathname.startsWith("/auth/v1/")) return authRoute(request,env,url);
+      if (/^\/(?:rest|storage|functions|integrations)\//.test(url.pathname)){
+        const restricted=await salesClientRestriction(request,env,url);
+        if(restricted)return restricted;
+      }
+      if (url.pathname.startsWith('/functions/v1/icon7-padel/')||url.pathname.startsWith('/integrations/icon7-padel/'))return new Response(JSON.stringify({message:'تم إلغاء نظام حجز الباديل.'}),{status:410,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'}});
+      if(url.pathname==='/integrations/ucm/audio-bridge'){
+        const auth=await authorizeUcmIngest(request,env,JSON.stringify({action:'audio-connect'}),'queue',Date.now(),{claimNonce:false});
+        if(!auth.ok)return json({message:'Connector authentication required'},401,{},request.headers.get('Origin')||'*');
+        return env.QUALITY_AUDIO.get(env.QUALITY_AUDIO.idFromName('quality-audio-v1')).fetch(new Request('https://audio/connect',request));
+      }
+      if(url.pathname==='/functions/v1/quality-audio'||url.pathname.startsWith('/functions/v1/quality-audio/'))return await qualityAudioRoute(request,env,url);
+      if(url.pathname==='/functions/v1/quality-ucm-calls'&&request.method==='POST')return await qualityUcmRoute(request,env);
+      if(url.pathname==='/functions/v1/quality-chat-evaluations')return await qualityChatRoute(request,env,url);
+      if (url.pathname === '/functions/v1/monthly-kpi-quality' && request.method === 'GET'){
+        const origin=request.headers.get('Origin')||'*';
+        if(!await requireAdmin(request,env))return json({message:'Administrator access required'},403,{},origin);
+        const month=url.searchParams.get('month')||'', username=url.searchParams.get('username')||'';
+        if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return json({message:'Choose a reporting month'},400,{},origin);
+        if(!username){
+          const scores=await env.trainer_kb.prepare('SELECT username, score FROM ebook_monthly_quality WHERE month=?').bind(month).all();
+          return json(scores.results,200,{'Cache-Control':'no-store'},origin);
+        }
+        const scores=await env.trainer_kb.prepare('SELECT score, review_count FROM ebook_monthly_quality WHERE username=? AND month=?').bind(username.toLowerCase().trim(),month).first();
+        return json(scores||{score:null,review_count:0},200,{'Cache-Control':'no-store'},origin);
+      }
+      if (url.pathname === '/functions/v1/ebook-tasks') return await ebookTasks(request,env,url);
       if (url.pathname.startsWith('/functions/v1/hr/'))return await hrRoute(request,env,url);
       if (url.pathname.startsWith("/storage/v1/object/")) return storageRoute(request,env,url);
       if (url.pathname==='/integrations/ucm/day'&&['GET','POST'].includes(request.method)||url.pathname==='/integrations/ucm/day-jobs'&&request.method==='POST')return await ucmDays(request,env,url);
@@ -620,7 +713,7 @@ export default {
     }
   },
   async scheduled(_controller, env, ctx) {
-    ctx.waitUntil(cleanupDayPreviews(env.trainer_kb_files));
+    ctx.waitUntil(Promise.all([cleanupDayPreviews(env.trainer_kb_files),cleanupQualityCalls(env.trainer_kb_files)]));
     ctx.waitUntil(cleanupExpiredLiveData(env, true));
     ctx.waitUntil(cleanupHrFiles(env));
   }

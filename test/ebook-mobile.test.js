@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('../ebook-mobile.js',import.meta.url),'utf8');
+const source=readFileSync(new URL('../assets/ebook/ebook-mobile.js',import.meta.url),'utf8');
 function fixture(){
   const events={},classes=new Set(['ebook-authenticated']),media={matches:true,addEventListener:(_,fn)=>events.resize=fn};
   const node=()=>({attrs:{},hidden:false,inert:false,setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},focus(){document.activeElement=this}});
@@ -26,7 +26,7 @@ test('drawer supports Escape, focus wrapping, backdrop dismissal and closes afte
   f.toggle.onclick();f.classes.delete('ebook-authenticated');f.events.mutation();assert.equal(f.nav.inert,true);
 });
 test('drawer styling is mobile-only and preserves reduced-motion support and touch targets',()=>{
-  const css=readFileSync(new URL('../ebook-mobile.css',import.meta.url),'utf8');
+  const css=readFileSync(new URL('../assets/ebook/ebook-mobile.css',import.meta.url),'utf8');
   assert.match(css,/@media\(max-width:720px\)/);assert.match(css,/width:min\(290px,87vw\)/);assert.match(css,/min-height:54px!important/);assert.match(css,/prefers-reduced-motion:reduce/);
   assert.match(css,/grid-template-columns:40px minmax\(0,1fr\) auto!important/);
 });

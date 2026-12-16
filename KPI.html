@@ -2,8 +2,11 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
+<script>
+if (window.parent === window || new URLSearchParams(location.search).get('embedded') !== '1') location.replace('kb_admin.html#monthlyKpi');
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="session-idle.js?v=3" defer></script>
+<script src="assets/js/session-idle.js?v=3" defer></script>
 <title>CALL CENTER KPI ANALYZER</title>
 <meta name="theme-color" content="#0b1324">
 <script src="vendor/fflate.min.js"></script>
@@ -43,30 +46,40 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.nav::-webkit-scrollbar,.sidebar
 body:has(#view-dashboard.active) .main{padding-top:0}body:has(#view-dashboard.active) #dataPeriod{display:none!important}
 .priority-card{grid-column:2;grid-row:3;padding:25px}.priority-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.priority-head h3{margin:0;color:#e7e8ed;font-size:16px}.priority-head button{min-height:29px;padding:0 10px;border:1px solid #444852;border-radius:7px;color:#bfc2cb;background:transparent;font-size:10px;cursor:pointer}.priority-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}.priority-metric{padding:12px;border:1px solid #343841;border-radius:10px;background:#20232b}.priority-metric span,.priority-metric strong{display:block}.priority-metric span{color:#898d98;font-size:9px}.priority-metric strong{margin-top:6px;color:#e5e7ed;font-size:18px}.agent-row{display:grid;grid-template-columns:27px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #393d46}.agent-row:last-child{border-bottom:0}.agent-rank{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;color:#9eb0ff;background:#29345b;font-size:10px;font-weight:800}.agent-row strong,.agent-row small{display:block}.agent-row strong{overflow:hidden;color:#d9dbe2;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.agent-row small{margin-top:4px;color:#838792;font-size:9px}.agent-score{color:#48c5b4;font-size:13px;font-weight:700}@media(max-width:1050px){.priority-card{grid-column:1;grid-row:auto}}@media(max-width:620px){.priority-card{padding:18px}}
 </style>
+<link rel="stylesheet" href="assets/css/kpi-admin.css?v=4">
 </head>
 <body class="kpi-auth-pending">
 <div class="kpi-auth-gate" id="kpiAuthGate"><div class="kpi-auth-card"><div class="kpi-auth-mark">KPI</div><h1 id="kpiAuthTitle">Verifying administrator access</h1><p id="kpiAuthMessage">Please wait while your secure Admin session is checked.</p><a href="kb_admin.html">Go to Admin login</a></div></div>
 <div class="app">
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">KPI</div><div class="brand-tools"><select class="brand-control category" id="quickCategory" aria-label="Select category"><option value="">Select Category</option><option value="dashboard">Operations</option><option value="kpi">Quality</option><option value="agents">Agents</option></select><input class="brand-control date" id="quickDate" type="date" value="2025-03-21" aria-label="Report date"></div></div>
-    <nav class="nav" id="nav">
+    <nav class="nav" id="nav" aria-label="KPI Analyzer sections">
       <button class="active" data-view="home"><span class="ico">⌂</span><span>Import Reports</span></button>
       <button data-view="dashboard"><span class="ico">▦</span><span>Dashboard</span></button>
-      <button data-view="queues"><span class="ico">Q</span><span>Queue Analysis</span></button>
       <button data-view="agents"><span class="ico">A</span><span>Agent Analysis</span></button>
-      <button data-view="wave-attendance"><span class="ico">↪</span><span>Wave Login / Logout</span></button>
-      <button data-view="breaks"><span class="ico">Ⅱ</span><span>Break Analysis</span></button>
-      <button data-view="daily"><span class="ico">D</span><span>Daily &amp; Hourly</span></button>
-      <button data-view="satisfaction"><span class="ico">★</span><span>Satisfaction</span></button>
-      <button data-view="raw"><span class="ico">≡</span><span>Raw Data</span></button>
-      <button data-view="kpi"><span class="ico">%</span><span>Weekly KPI</span></button>
-      <button data-view="qa-sample"><span class="ico">✓</span><span>QA Call Analyzer</span></button>
-      <button data-view="settings"><span class="ico">⚙</span><span>Settings</span></button>
+      <button data-view="kpi"><span class="ico">%</span><span>Monthly KPI</span></button>
+      <details class="kpi-nav-group">
+        <summary>Reports</summary>
+        <div class="kpi-nav-menu">
+          <button data-view="queues"><span class="ico">Q</span><span>Queue Analysis</span></button>
+          <button data-view="wave-attendance"><span class="ico">↪</span><span>Wave Login / Logout</span></button>
+          <button data-view="breaks"><span class="ico">Ⅱ</span><span>Break Analysis</span></button>
+          <button data-view="daily"><span class="ico">D</span><span>Daily &amp; Hourly</span></button>
+          <button data-view="satisfaction"><span class="ico">★</span><span>Satisfaction</span></button>
+          <button data-view="raw"><span class="ico">≡</span><span>Raw Data</span></button>
+        </div>
+      </details>
+      <details class="kpi-nav-group">
+        <summary>Tools</summary>
+        <div class="kpi-nav-menu">
+          <button data-view="qa-sample"><span class="ico">✓</span><span>QA Call Analyzer</span></button>
+          <button data-view="settings"><span class="ico">⚙</span><span>Settings</span></button>
+        </div>
+      </details>
     </nav>
     <div class="side-foot">CallQueueStatistics analyzer. Files stay in your browser and are not uploaded to a server.</div>
   </aside>
   <main class="main">
-    <ucm-performance-loader id="analyzerUcmLive" hidden></ucm-performance-loader>
     <header class="topbar">
       <div><h1 id="pageTitle">Import Reports</h1><p id="pageSubtitle">Upload CallQueueStatistics exports and analyze them automatically.</p></div>
       <div class="top-actions"><select class="agent-scope" id="agentScope" aria-label="Analyze a specific agent"><option value="">All Agents</option></select><button class="btn green" id="exportBtn">Export Excel</button><button class="btn icon-btn" id="themeBtn" title="Toggle theme">◐</button></div>
@@ -74,25 +87,25 @@ body:has(#view-dashboard.active) .main{padding-top:0}body:has(#view-dashboard.ac
     <div class="data-period" id="dataPeriod"><div><span>REPORT PERIOD</span> <strong id="dataPeriodText">No analyzed data</strong></div><small id="dataPeriodScope">All Agents</small></div>
 
     <section class="view active" id="view-home">
-      <div class="latest-reading" id="latestReading">
-        <div class="latest-reading-empty">Loading the latest saved KPI reading...</div>
-      </div>
       <div class="upload-panel">
         <label class="dropzone card" id="dropzone">
           <input id="fileInput" type="file" multiple accept=".csv,.zip,.gz,.tar.gz">
           <div><div class="drop-icon">⇧</div><h2>Drop call reports here</h2><p>Supports CSV, ZIP, and CallQueueStatistics.tar.gz</p><span class="btn primary">Choose Files</span></div>
         </label>
         <div class="file-panel card">
-          <div class="section-title"><div><h3>Detected files</h3><span>Reports are classified automatically</span></div><button class="btn" id="clearBtn">Clear</button></div>
+          <div class="section-title"><div><h3>Selected files</h3><span>Review files before running the analysis</span></div><button class="btn" id="clearBtn">Clear</button></div>
           <div class="file-list" id="fileList"><div class="empty">No files selected.</div></div>
           <div class="progress-wrap"><div class="progress-track"><div class="progress-bar" id="progressBar"></div></div><div class="progress-text"><span id="progressText">Ready</span><span id="progressPercent">0%</span></div></div>
-          <div class="analyze-row"><button class="btn primary" id="analyzeBtn">Analyze Reports</button><span class="btn" id="recordCount">0 records</span></div>
+          <div class="analyze-row"><button class="btn primary" id="analyzeBtn">Analyze Reports</button><span class="record-count" id="recordCount">0 records</span></div>
           <div class="notice" id="notice">Your files are processed locally in this browser.</div>
         </div>
       </div>
-      <div class="card panel" style="margin-top:16px">
-        <div class="section-title"><div><h3>Automatic report detection</h3><span>Header rows and report types can be in different positions</span></div></div>
+      <div class="card panel detected-panel">
+        <div class="section-title"><h3>Report types</h3></div>
         <div class="stats" id="detectedStats"></div>
+      </div>
+      <div class="latest-reading" id="latestReading">
+        <div class="latest-reading-empty">Loading the latest saved KPI reading...</div>
       </div>
     </section>
 
@@ -125,7 +138,7 @@ body:has(#view-dashboard.active) .main{padding-top:0}body:has(#view-dashboard.ac
     </section>
     <section class="view" id="view-raw"><div class="card panel"><div class="section-title"><h2>Raw Call Records</h2><span id="rawSummary"></span></div><div id="rawTable"></div></div></section>
     <section class="view" id="view-kpi">
-      <div class="card panel"><div class="section-title"><div><h2>Weekly KPI</h2><span>Only the latest saved reading is kept</span></div><div class="toolbar-group"><button class="btn" id="recalculateKpi">Recalculate</button><button class="btn" id="previewKpiMergeBtn">Preview Reading</button><button class="btn danger" id="deleteKpiDataBtn">Delete Saved Reading</button><button class="btn green" id="publishKpiBtn">Save as Latest Reading</button></div></div><div class="sync-message" id="kpiSyncMessage"></div><div class="kpi-merge-preview" id="kpiMergePreview"></div><div id="kpiTable"></div></div>
+      <div class="card panel"><div class="section-title"><div><h2>Monthly KPI</h2><span>Publish performance by employee and month</span></div><div class="toolbar-group"><button class="btn" id="recalculateKpi">Recalculate</button><button class="btn" id="previewKpiMergeBtn">Preview Reading</button><button class="btn danger" id="deleteKpiDataBtn">Delete Saved Reading</button><button class="btn green" id="publishKpiBtn">Save as Latest Reading</button></div></div><div class="sync-message" id="kpiSyncMessage"></div><div class="kpi-merge-preview" id="kpiMergePreview"></div><div class="kpi-quality-tools" id="kpiQualityTools" hidden><strong id="kpiQualityMonth"></strong><span id="kpiQualityStatus" role="status"></span></div><div id="kpiTable"></div></div>
     </section>
     <section class="view" id="view-qa-sample">
       <div class="card panel"><div class="section-title"><div><h2>QA Call Analyzer</h2><span>10 answered calls per employee · Talk Time must be greater than zero</span></div><div class="toolbar-group"><button class="btn" id="regenerateQaSample">Pick new sample</button><button class="btn green" id="publishQaSample">Send to Quality</button></div></div><div class="sync-message" id="qaSampleMessage"></div><div id="qaSampleContent"><div class="empty">Analyze call data to create the QA sample.</div></div></div>
@@ -157,10 +170,10 @@ const SUPABASE_URL="https://trainer-kb.alisoub60.workers.dev";
 const SUPABASE_ANON_KEY="sb_publishable_NB_aYGgJ7o8RB1ddYWSIOA_Gwj39mfs";
 const state={
   files:[],datasets:{calls:[],pauses:[],logins:[],totals:[],unknown:[]},rawCalls:[],analysis:null,charts:{},agentFilter:"",mergeStats:{callsRemoved:0,pausesRemoved:0},
-  settings:{weights:{quality:35,response:25,productivity:20,handling:15,answerRate:5},responseTarget:20,handlingTarget:300},
-  quality:{},qaSamples:[]
+  settings:{weights:{quality:35,response:10,productivity:35,handling:10,answerRate:10},responseTarget:10,handlingTarget:90},
+  quality:new Map(),qualityLinks:new Map(),qualityExtensions:new Map(),qualityUsers:[],productivity:new Map(),qaSamples:[]
 };
-const titles={home:["Import Reports","Upload CallQueueStatistics exports and analyze them automatically."],dashboard:["Dashboard","Operational performance from the imported reports."],queues:["Queue Analysis","Traffic, answer rate, wait time, and talk time by queue."],agents:["Agent Analysis","Performance, workload, activity, and ranking by agent."],"wave-attendance":["Wave Login / Logout","Daily first login and final logout directly from the Wave Login report."],breaks:["Break Analysis","Deduplicated pause activity and reason distribution."],daily:["Daily & Hourly","Call volume and outcomes across dates and hours."],satisfaction:["Satisfaction","Survey coverage and rating distribution."],raw:["Raw Data","Privacy-safe call records. Customer numbers are never displayed."],kpi:["Weekly KPI","Weighted KPI with optional supervisor Quality scores."],"qa-sample":["QA Call Analyzer","Ten random calls for every employee with Call ID and customer number."],settings:["Settings","Adjust KPI weights and operational targets."]};
+const titles={home:["Import Reports","Upload CallQueueStatistics exports and analyze them automatically."],dashboard:["Dashboard","Operational performance from the imported reports."],queues:["Queue Analysis","Traffic, answer rate, wait time, and talk time by queue."],agents:["Agent Analysis","Performance, workload, activity, and ranking by agent."],"wave-attendance":["Wave Login / Logout","Daily first login and final logout directly from the Wave Login report."],breaks:["Break Analysis","Deduplicated pause activity and reason distribution."],daily:["Daily & Hourly","Call volume and outcomes across dates and hours."],satisfaction:["Satisfaction","Survey coverage and rating distribution."],raw:["Raw Data","Privacy-safe call records. Customer numbers are never displayed."],kpi:["Monthly KPI","Weighted KPI with optional supervisor Quality scores."],"qa-sample":["QA Call Analyzer","Ten random calls for every employee with Call ID and customer number."],settings:["Settings","Adjust KPI weights and operational targets."]};
 const aliases={
   date:["date","call date","datetime","date time","start time","call time","time","created at","calldate","start"],
   queue:["queue","queue name","queue number","queue id","queuename","queue no"],
@@ -421,11 +434,11 @@ function analyzeData(){
   calculateKpis();renderAll();
 }
 function calculateKpis(){
-  if(state.analysis?.savedReading)return; // UCM snapshots must not be recalculated from local manual settings.
+  if(state.analysis?.savedReading)return; // Published snapshots retain their saved scores.
   if(!state.analysis)return;const agents=state.analysis.agents,maxProductivity=Math.max(0,...agents.map(a=>a.productivity));
   state.analysis.kpis=agents.map(agent=>{
-    const qualityRaw=state.quality[agent.agent],quality=qualityRaw===""||qualityRaw==null?null:clamp(qualityRaw);
-    const scores={quality,response:agent.avgResponse?clamp(state.settings.responseTarget/agent.avgResponse*100):100,productivity:maxProductivity?clamp(agent.productivity/maxProductivity*100):0,handling:agent.avgHandling?clamp(state.settings.handlingTarget/agent.avgHandling*100):100,answerRate:clamp(agent.answerRate)};
+    const qualityRaw=state.quality.get(agent.agent),quality=qualityRaw===""||qualityRaw==null?null:clamp(qualityRaw);
+    const scores={quality,response:agent.avgResponse?clamp(state.settings.responseTarget/agent.avgResponse*100):100,productivity:state.productivity.has(agent.agent)?clamp(state.productivity.get(agent.agent)):maxProductivity?clamp(agent.productivity/maxProductivity*100):0,handling:agent.avgHandling?clamp(state.settings.handlingTarget/agent.avgHandling*100):100,answerRate:clamp(agent.answerRate)};
     const available=Object.keys(scores).filter(name=>name!=="quality"||quality!==null),weightTotal=available.reduce((s,name)=>s+Number(state.settings.weights[name]||0),0);
     const kpi=weightTotal?available.reduce((s,name)=>s+scores[name]*Number(state.settings.weights[name]||0)/weightTotal,0):0;
     return {...agent,quality,scores,kpi,normalizedWeight:weightTotal};
@@ -544,10 +557,32 @@ function renderAll(){
   genericTable("rawTable",[{key:"id",label:"Call ID"},{key:"date",label:"Date",render:r=>esc(r.date?.toLocaleString()||"-")},{key:"queue",label:"Queue"},{key:"agent",label:"Agent"},{key:"status",label:"Status"},{key:"wait",label:"Wait",render:r=>formatDuration(r.wait)},{key:"talk",label:"Talk",render:r=>formatDuration(r.talk)},{key:"satisfaction",label:"Survey",render:r=>r.satisfaction>=1&&r.satisfaction<=5?r.satisfaction:"-"},{key:"source",label:"Source File"}],state.rawCalls,{pageSize:200});
   renderKpi();renderDetected();showNotice(`${a.agentFilter?`Agent ${a.agentFilter}: `:"Analysis complete: "}${o.total} calls, ${a.agents.length} agent${a.agents.length===1?"":"s"}, ${a.queues.length} queues, and ${a.pauses.length} unique breaks.`,"success");
 }
+function qualityEmployee(agent){
+  return matchReportAgent(agent,state.qualityUsers,state.qualityExtensions.get(agent));
+}
+function renderReportAgentName(row){
+  const employee=state.analysis?.savedReading?null:qualityEmployee(row.agent);
+  const name=employee?.full_name||employee?.username||row.agent;
+  return `<strong class="kpi-agent-name">${esc(name)}</strong>`;
+}
+function renderReportQualityCell(row){
+  if(row.quality!=null)return `<span class="kpi-quality-score">${Number(row.quality).toFixed(2)} <small>/ 100</small></span>`;
+  const unmatched=!state.analysis?.savedReading&&state.qualityUsers.length&&!qualityEmployee(row.agent);
+  return `<span class="kpi-quality-empty">${unmatched?"No matching account":"No score"}</span>`;
+}
 function renderKpi(){
   const rows=state.analysis?.kpis||[];
-  genericTable("kpiTable",[{key:"kpiRank",label:"Rank",render:r=>`<span class="rank">${r.kpiRank}</span>`},{key:"agent",label:"Agent Name"},{key:"quality",label:"Quality Score",search:r=>r.quality??"",render:r=>state.analysis?.savedReading?formatPct(r.quality):`<input class="quality-input" type="number" min="0" max="100" step=".1" data-agent="${esc(r.agent)}" value="${r.quality??""}" placeholder="Optional">`},{key:"response",label:"Response",render:r=>formatPct(r.scores.response)},{key:"productivityScore",label:"Productivity",render:r=>formatPct(r.scores.productivity)},{key:"handling",label:"Handling",render:r=>formatPct(r.scores.handling)},{key:"answerRate",label:"Answer Rate",render:r=>formatPct(r.scores.answerRate)},{key:"kpi",label:"Weekly KPI",render:r=>`<span class="kpi-score">${formatPct(r.kpi)}</span>`}],rows);
-  $("kpiTable")?.querySelectorAll(".quality-input").forEach(input=>input.addEventListener("change",()=>{const value=input.value.trim();state.quality[input.dataset.agent]=value===""?null:clamp(value);localStorage.setItem("kpiAnalyzerQuality",JSON.stringify(state.quality));calculateKpis();renderKpi()}));
+  genericTable("kpiTable",[
+    {key:"kpiRank",label:"Rank",render:row=>`<span class="rank">${row.kpiRank}</span>`},
+    {key:"agent",label:"Employee",render:renderReportAgentName,search:row=>[row.agent,qualityEmployee(row.agent)?.full_name].filter(Boolean).join(" ")},
+    {key:"quality",label:"Quality Calls",render:renderReportQualityCell},
+    {key:"response",label:"Response",render:row=>formatPct(row.scores.response)},
+    {key:"productivityScore",label:"Productivity",render:row=>state.analysis?.savedReading?formatPct(row.scores.productivity):`<input class="quality-input" aria-label="Productivity for ${esc(row.agent)}" type="number" min="0" step="any" data-agent="${esc(row.agent)}" value="${state.productivity.get(row.agent)??""}" placeholder="${esc(formatPct(row.scores.productivity))}">`},
+    {key:"handling",label:"Handling",render:row=>formatPct(row.scores.handling)},
+    {key:"answerRate",label:"Answer Rate",render:row=>formatPct(row.scores.answerRate)},
+    {key:"kpi",label:"Monthly KPI",render:row=>`<span class="kpi-score">${formatPct(row.kpi)}</span>`}
+  ],rows);
+  $("kpiTable")?.querySelectorAll(".quality-input").forEach(input=>input.addEventListener("change",()=>{const value=input.value.trim();if(!input.reportValidity())return;if(value==="")state.productivity.delete(input.dataset.agent);else state.productivity.set(input.dataset.agent,Number(value));localStorage.setItem("monthlyKpiProductivity",JSON.stringify([...state.productivity]));calculateKpis();renderKpi()}));
 }
 function chartColors(count){const base=["#2563eb","#0891b2","#059669","#7c3aed","#d97706","#dc2626","#4f46e5","#0d9488"];return Array.from({length:count},(_,i)=>base[i%base.length])}
 function makeChart(id,type,labels,datasets,options={}){
@@ -597,17 +632,17 @@ async function runAnalysis(){
     }
     if(!state.datasets.calls.length&&state.datasets.totals.length){state.datasets.calls=state.datasets.totals.filter(row=>findValue(row,"date")||findValue(row,"status"))}
     if(!state.datasets.calls.length)throw new Error("No Call Details records were detected. Check that the archive contains a call-detail CSV.");
-    $("loaderText").textContent="Merging dates and removing overlapping records";setProgress(88,"Merging report periods");analyzeData();await generateQaSample(false);saveLatestAnalyzerReading();setProgress(100,"Complete");showNotice(`${recoveredArchive?"Recovered readable CSV data from a truncated archive. Verify the report totals before publishing. ":""}Merged ${state.files.length} uploaded file(s) into one timeline. Removed ${state.mergeStats.callsRemoved} duplicate call record(s) and ${state.mergeStats.pausesRemoved} duplicate break record(s).`,recoveredArchive?"warning":"success");setTimeout(()=>setLoader(false),250);switchView("dashboard");
+    $("loaderText").textContent="Merging dates and removing overlapping records";setProgress(88,"Merging report periods");state.quality.clear();analyzeData();await Promise.allSettled([loadReportQualityPreview(),generateQaSample(false)]);saveLatestAnalyzerReading();setProgress(100,"Complete");showNotice(`${recoveredArchive?"Recovered readable CSV data from a truncated archive. Verify the report totals before publishing. ":""}Merged ${state.files.length} uploaded file(s) into one timeline. Removed ${state.mergeStats.callsRemoved} duplicate call record(s) and ${state.mergeStats.pausesRemoved} duplicate break record(s).`,recoveredArchive?"warning":"success");setTimeout(()=>setLoader(false),250);switchView("dashboard");
   }catch(error){setLoader(false);setProgress(0,"Failed");showNotice(error.message||String(error),"error");console.error(error)}
 }
 function switchView(view){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("pageTitle").textContent=titles[view][0];$("pageSubtitle").textContent=titles[view][1];if(["dashboard","satisfaction"].includes(view)&&state.analysis)setTimeout(()=>renderCharts(view),30);window.scrollTo({top:0,behavior:"smooth"})}
 function renderSettings(){
   const labels={quality:"Quality",response:"Response",productivity:"Productivity",handling:"Handling",answerRate:"Answer Rate"};
-  $("weightFields").innerHTML=Object.entries(labels).map(([name,label])=>`<div class="field"><label>${label} %</label><input type="number" min="0" max="100" step="1" data-weight="${name}" value="${state.settings.weights[name]}"></div>`).join("");
+  $("weightFields").innerHTML=Object.entries(labels).map(([name,label])=>`<div class="field"><label>${label} %</label><input type="number" min="0" max="100" step="1" data-weight="${name}" readonly value="${state.settings.weights[name]}"></div>`).join("");
   $("targetFields").innerHTML=`<div class="field"><label>Response Target (seconds)</label><input id="responseTarget" type="number" min="1" value="${state.settings.responseTarget}"></div><div class="field"><label>Handling Target (seconds)</label><input id="handlingTarget" type="number" min="1" value="${state.settings.handlingTarget}"></div>`;
   const updateTotal=()=>{$("weightTotal").textContent=`Total ${[...document.querySelectorAll("[data-weight]")].reduce((s,i)=>s+Number(i.value||0),0)}%`};document.querySelectorAll("[data-weight]").forEach(i=>i.addEventListener("input",updateTotal));updateTotal();
 }
-function saveSettings(){document.querySelectorAll("[data-weight]").forEach(i=>state.settings.weights[i.dataset.weight]=Math.max(0,Number(i.value)||0));state.settings.responseTarget=Math.max(1,Number($("responseTarget").value)||20);state.settings.handlingTarget=Math.max(1,Number($("handlingTarget").value)||300);localStorage.setItem("kpiAnalyzerSettings",JSON.stringify(state.settings));calculateKpis();renderKpi();showNotice("KPI settings saved and calculations updated.","success")}
+function saveSettings(){document.querySelectorAll("[data-weight]").forEach(i=>state.settings.weights[i.dataset.weight]=Math.max(0,Number(i.value)||0));state.settings.responseTarget=Math.max(1,Number($("responseTarget").value)||10);state.settings.handlingTarget=Math.max(1,Number($("handlingTarget").value)||90);localStorage.setItem("monthlyKpiReportSettings",JSON.stringify(state.settings));calculateKpis();renderKpi();showNotice("KPI settings saved and calculations updated.","success")}
 function worksheetFromRows(workbook,name,columns,rows){
   const ws=workbook.addWorksheet(name,{views:[{state:"frozen",ySplit:1}]});ws.columns=columns.map(c=>({header:c.header,key:c.key,width:c.width||16}));rows.forEach(row=>ws.addRow(row));ws.autoFilter={from:{row:1,column:1},to:{row:Math.max(1,ws.rowCount),column:columns.length}};const header=ws.getRow(1);header.height=24;header.eachCell(cell=>{cell.font={bold:true,color:{argb:"FFFFFFFF"}};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF173B66"}};cell.alignment={vertical:"middle"}});
   ws.eachRow((row,rowNumber)=>{if(rowNumber>1&&rowNumber%2===0)row.eachCell(cell=>cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF4F7FB"}})});columns.forEach((column,index)=>{let width=column.header.length+2;ws.getColumn(index+1).eachCell({includeEmpty:true},cell=>width=Math.max(width,String(cell.value??"").length+2));ws.getColumn(index+1).width=Math.min(42,Math.max(11,width))});return ws;
@@ -619,7 +654,7 @@ async function exportExcel(){
     const wb=new ExcelJS.Workbook();wb.creator="CALL CENTER KPI ANALYZER";wb.created=new Date();const a=state.analysis,o=a.overall;
     const dashboard=worksheetFromRows(wb,"Dashboard",[{header:"Metric",key:"metric"},{header:"Value",key:"value"}],[{metric:"Total Calls",value:o.total},{metric:"Answered Calls",value:o.answered},{metric:"Abandoned Calls",value:o.abandoned},{metric:"Abandoned Rate",value:o.abandonedRate/100},{metric:"Average Wait (sec)",value:o.avgWait},{metric:"Average Talk (sec)",value:o.avgTalk},{metric:"Total Agents",value:a.totalAgents},{metric:"Total Queues",value:a.totalQueues}]);dashboard.getColumn(2).numFmt="0.00";
     worksheetFromRows(wb,"Executive Summary",[{header:"Section",key:"section"},{header:"Observation",key:"observation"}],[{section:"Coverage",observation:`${o.total} calls across ${a.totalQueues} queues and ${a.totalAgents} agents.`},{section:"Service",observation:`${o.answered} answered; answer rate ${o.answerRate.toFixed(2)}%.`},{section:"Abandonment",observation:`${o.abandoned} abandoned; abandoned rate ${o.abandonedRate.toFixed(2)}%.`},{section:"Response",observation:`Average wait ${formatDuration(o.avgWait)}; average talk ${formatDuration(o.avgTalk)}.`},{section:"Breaks",observation:`${a.pauses.length} unique breaks totaling ${formatDuration(a.pauses.reduce((s,p)=>s+p.duration,0))}.`},{section:"Satisfaction",observation:`${a.satisfaction.surveyed} surveyed and ${a.satisfaction.notSurveyed} not surveyed.`}]);
-    const kpi=worksheetFromRows(wb,"Agent KPI",[{header:"Rank",key:"rank"},{header:"Agent",key:"agent"},{header:"Quality",key:"quality"},{header:"Response Score",key:"response"},{header:"Productivity Score",key:"productivity"},{header:"Handling Score",key:"handling"},{header:"Answer Rate Score",key:"answerRate"},{header:"Weekly KPI",key:"kpi"}],a.kpis.map(r=>({rank:r.kpiRank,agent:r.agent,quality:r.quality,response:r.scores.response,productivity:r.scores.productivity,handling:r.scores.handling,answerRate:r.scores.answerRate,kpi:r.kpi})));kpi.addConditionalFormatting({ref:`H2:H${Math.max(2,kpi.rowCount)}`,rules:[{type:"colorScale",cfvo:[{type:"min"},{type:"percentile",value:50},{type:"max"}],color:[{argb:"FFFECACA"},{argb:"FFFEF3C7"},{argb:"FFBBF7D0"}]}]});
+    const kpi=worksheetFromRows(wb,"Agent KPI",[{header:"Rank",key:"rank"},{header:"Agent",key:"agent"},{header:"Quality",key:"quality"},{header:"Response Score",key:"response"},{header:"Productivity Score",key:"productivity"},{header:"Handling Score",key:"handling"},{header:"Answer Rate Score",key:"answerRate"},{header:"Monthly KPI",key:"kpi"}],a.kpis.map(r=>({rank:r.kpiRank,agent:r.agent,quality:r.quality,response:r.scores.response,productivity:r.scores.productivity,handling:r.scores.handling,answerRate:r.scores.answerRate,kpi:r.kpi})));kpi.addConditionalFormatting({ref:`H2:H${Math.max(2,kpi.rowCount)}`,rules:[{type:"colorScale",cfvo:[{type:"min"},{type:"percentile",value:50},{type:"max"}],color:[{argb:"FFFECACA"},{argb:"FFFEF3C7"},{argb:"FFBBF7D0"}]}]});
     worksheetFromRows(wb,"Queue Analysis",[{header:"Queue",key:"queue"},{header:"Total",key:"total"},{header:"Answered",key:"answered"},{header:"Abandoned",key:"abandoned"},{header:"Answer Rate %",key:"answerRate"},{header:"Avg Wait Sec",key:"avgWait"},{header:"Avg Talk Sec",key:"avgTalk"}],a.queues);
     worksheetFromRows(wb,"Daily Analysis",[{header:"Date",key:"date"},{header:"Calls",key:"total"},{header:"Answered",key:"answered"},{header:"Abandoned",key:"abandoned"},{header:"Avg Wait Sec",key:"avgWait"},{header:"Avg Talk Sec",key:"avgTalk"}],a.daily);
     worksheetFromRows(wb,"Hourly Analysis",[{header:"Hour",key:"hour"},{header:"Calls",key:"total"},{header:"Answered",key:"answered"},{header:"Abandoned",key:"abandoned"}],a.hourly);
@@ -704,7 +739,7 @@ async function authenticatedKpiRequest(path,options={}){
   for(const originalSession of sessions){
     let session=originalSession;
     for(let attempt=0;attempt<2;attempt++){
-      const response=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{...options,headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/json",...(options.headers||{})}});
+      const response=await fetch(`${SUPABASE_URL}${path.startsWith("/")?path:"/rest/v1/"+path}`,{...options,headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/json",...(options.headers||{})}});
       const text=await response.text();let data=null;try{data=text?JSON.parse(text):null}catch{data=text}
       if(response.ok)return {data,session};
       const message=data?.message||data?.error||text||`Supabase request failed (${response.status})`;
@@ -719,14 +754,6 @@ async function authenticatedKpiRequest(path,options={}){
     }
   }
   throw lastError||new Error("No active administrator session was found. Sign out and sign in to the Admin Portal again.");
-}
-async function loadUcmKpiSource(){
-  const now=new Date(),from=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01T00:00:00+03:00`,to=new Date(now.getFullYear(),now.getMonth()+1,1).toISOString();
-  const path=`ucm_cdr?select=external_id,username,agent_extension,queue_name,started_at,disposition,answered,talk_seconds,wait_seconds&started_at=gte.${encodeURIComponent(new Date(from).toISOString())}&started_at=lt.${encodeURIComponent(to)}&order=started_at.asc&limit=10000`;
-  const {data}=await authenticatedKpiRequest(path);const rows=Array.isArray(data)?data:[];if(!rows.length)return 0;
-  state.files=[{name:'UCM6300A live source',type:'calls',rows:rows.length,recovered:false}];
-  state.datasets={calls:rows.map(row=>({'Call ID':row.external_id,'Date':row.started_at,'Queue':row.queue_name||'Unknown','Agent':row.username||row.agent_extension||'Unassigned','Extension':row.agent_extension||'','Status':row.answered?'ANSWERED':row.disposition||'MISSED','Talk Time':Number(row.talk_seconds||0),'Wait Time':Number(row.wait_seconds||0),__source:'UCM6300A'})),pauses:[],logins:[],totals:[],unknown:[]};
-  renderFiles();renderDetected();analyzeData();setProgress(100,`Live UCM source · ${rows.length} calls`);return rows.length;
 }
 function shuffledQaCalls(items){
   const output=[...items];
@@ -764,20 +791,37 @@ async function publishQaSample(){
   }catch(error){$("qaSampleMessage").textContent=error.message||String(error)}finally{button.disabled=false;button.textContent="Send to Quality"}
 }
 function identityTokens(value){
-  const ignored=new Set(["al","el","the","funny","guy","agent","mr","mrs","ms"]);
-  return String(value||"").toLowerCase().replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[^a-z0-9\u0600-\u06ff]+/g," ").trim().split(/\s+/).filter(Boolean).map(token=>/^al[a-z]{3,}$/.test(token)?token.slice(2):token).filter(token=>!ignored.has(token));
+  const ignored=new Set(["al","el","the","funny","guy","agent","mr","mrs","ms","parttime"]);
+  return String(value||"").replace(/([a-z])([A-Z])/g,"$1 $2").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g," ").trim().split(/\s+/).filter(Boolean).map(token=>/^al[a-z]{3,}$/.test(token)?token.slice(2):token).filter(token=>!ignored.has(token));
 }
 function normalizedIdentity(value){return identityTokens(value).join("")}
+function qualityLinkKey(agent,extension){
+  return JSON.stringify([normalizedIdentity(agent),normalizedExtension(extension)]);
+}
 function matchReportAgent(agent,users,extension=""){
+  const linked=state.qualityLinks.get(qualityLinkKey(agent,extension));
+  const linkedUser=linked&&users.find(user=>user.username===linked);
+  if(linkedUser)return linkedUser;
   const extensionKey=normalizedExtension(extension);
   if(extensionKey){
     const extensionMatches=users.filter(user=>normalizedExtension(user.username)===extensionKey||normalizedExtension(user.full_name)===extensionKey);
     if(extensionMatches.length===1)return extensionMatches[0];
   }
-  const wanted=normalizedIdentity(agent),wantedTokens=identityTokens(agent),exact=users.filter(user=>[user.username,user.full_name].some(value=>normalizedIdentity(value)===wanted));
+  const wanted=normalizedIdentity(agent),wantedTokens=identityTokens(agent);
+  if(!wanted)return null;
+  const exact=users.filter(user=>[user.username,user.full_name].some(value=>normalizedIdentity(value)===wanted));
   if(exact.length===1)return exact[0];
   const embedded=users.filter(user=>{const username=normalizedIdentity(user.username),name=normalizedIdentity(user.full_name);return (username.length>1&&wanted.includes(username))||(wanted.length>3&&name&&(wanted.includes(name)||name.includes(wanted)))});
   if(embedded.length===1)return embedded[0];
+  if(wantedTokens.length>=2){
+    const first=wantedTokens[0],last=wantedTokens.at(-1);
+    const byName=users.filter(user=>{
+      const tokens=identityTokens(user.full_name);
+      return tokens.length>=2&&tokens[0]===first&&tokens.at(-1)===last;
+    });
+    if(byName.length===1)return byName[0];
+    if(byName.length>1)return null;
+  }
   const scored=users.map(user=>{
     const candidates=[user.username,user.full_name].map(identityTokens).filter(tokens=>tokens.length);
     const score=Math.max(0,...candidates.map(tokens=>{const common=wantedTokens.filter(token=>tokens.includes(token)).length;return common/Math.max(wantedTokens.length,tokens.length)}));
@@ -786,7 +830,7 @@ function matchReportAgent(agent,users,extension=""){
   return scored.length&&(!scored[1]||scored[0].score>scored[1].score)?scored[0].user:null;
 }
 function currentMonthWindow(){const now=new Date(),from=new Date(now.getFullYear(),now.getMonth(),1),to=new Date(now.getFullYear(),now.getMonth()+1,1);return {now,from,to,periodStart:dateKey(from),periodEnd:dateKey(now)}}
-function buildMonthlyAgentSnapshots(users,importedBy,rangeOverride=null){
+function buildMonthlyAgentSnapshots(users,importedBy,rangeOverride=null,qualityScores=new Map()){
   const range=rangeOverride||currentMonthWindow();
   const calls=mergedNormalizedCalls().filter(call=>call.date&&call.date>=range.from&&call.date<range.to&&call.date<=range.now);
   const pauses=mergedNormalizedPauses().filter(pause=>pause.start&&pause.start>=range.from&&pause.start<range.to&&pause.start<=range.now);
@@ -815,11 +859,11 @@ function buildMonthlyAgentSnapshots(users,importedBy,rangeOverride=null){
     const reportIdentity=draft.extension?`${draft.extension} (${draft.agent})`:draft.agent;
     if(!draft.profile){unmatched.push(reportIdentity);return}
     if(!draft.profile.auth_user_id){missingAuth.push(`${reportIdentity} → ${draft.profile.full_name||draft.profile.username}`);return}
-    const qualityRaw=state.quality[draft.agent],quality=qualityRaw===""||qualityRaw==null?null:clamp(qualityRaw);
-    const scores={quality,response:draft.m.avgWait?clamp(state.settings.responseTarget/draft.m.avgWait*100):100,productivity:maxProductivity?clamp(draft.productivity/maxProductivity*100):0,handling:draft.m.avgTalk?clamp(state.settings.handlingTarget/draft.m.avgTalk*100):100,answerRate:clamp(draft.m.answerRate)};
+    const qualityRaw=qualityScores.get(clean(draft.profile.username).toLowerCase()),quality=qualityRaw===""||qualityRaw==null?null:clamp(qualityRaw);
+    const scores={quality,response:draft.m.avgWait?clamp(state.settings.responseTarget/draft.m.avgWait*100):100,productivity:state.productivity.has(draft.agent)?clamp(state.productivity.get(draft.agent)):maxProductivity?clamp(draft.productivity/maxProductivity*100):0,handling:draft.m.avgTalk?clamp(state.settings.handlingTarget/draft.m.avgTalk*100):100,answerRate:clamp(draft.m.answerRate)};
     const available=Object.keys(scores).filter(name=>name!=="quality"||quality!==null),weightTotal=available.reduce((sum,name)=>sum+Number(state.settings.weights[name]||0),0),kpi=weightTotal?available.reduce((sum,name)=>sum+scores[name]*Number(state.settings.weights[name]||0)/weightTotal,0):0;
     const dates=draft.agentCalls.map(call=>call.date),totalBreak=draft.agentPauses.reduce((sum,pause)=>sum+pause.duration,0);
-    matched.push({auth_user_id:draft.profile.auth_user_id,username:draft.profile.username,agent_name:draft.profile.full_name||draft.agent,period_start:range.periodStart,period_end:range.periodEnd,data_from:new Date(Math.min(...dates)).toISOString(),data_to:range.now.toISOString(),quality_score:quality,response_score:scores.response,productivity_score:scores.productivity,handling_score:scores.handling,answer_rate_score:scores.answerRate,kpi_score:kpi,total_calls:draft.m.total,answered_calls:draft.m.answered,abandoned_calls:draft.m.abandoned,abandoned_rate:draft.m.abandonedRate,average_wait_seconds:draft.m.avgWait,average_talk_seconds:draft.m.avgTalk,active_days:draft.days,main_queue:draft.queues[0]?.queue||"Unknown",total_break_seconds:totalBreak,break_count:draft.agentPauses.length,details:{daily:draft.daily,hourly:draft.hourly,queues:draft.queues,break_summary:draft.breakSummary,daily_slices:draft.dailySlices,satisfaction:draft.satisfaction,weights:state.settings.weights,targets:{response:state.settings.responseTarget,handling:state.settings.handlingTarget}},imported_by:importedBy,updated_at:new Date().toISOString()});
+    matched.push({auth_user_id:draft.profile.auth_user_id,username:draft.profile.username,agent_name:draft.profile.full_name||draft.agent,period_start:range.periodStart,period_end:range.periodEnd,data_from:new Date(Math.min(...dates)).toISOString(),data_to:range.now.toISOString(),quality_score:quality,response_score:scores.response,productivity_score:scores.productivity,handling_score:scores.handling,answer_rate_score:scores.answerRate,kpi_score:kpi,total_calls:draft.m.total,answered_calls:draft.m.answered,abandoned_calls:draft.m.abandoned,abandoned_rate:draft.m.abandonedRate,average_wait_seconds:draft.m.avgWait,average_talk_seconds:draft.m.avgTalk,active_days:draft.days,main_queue:draft.queues[0]?.queue||"Unknown",total_break_seconds:totalBreak,break_count:draft.agentPauses.length,details:{daily:draft.daily,hourly:draft.hourly,queues:draft.queues,break_summary:draft.breakSummary,daily_slices:draft.dailySlices,satisfaction:draft.satisfaction,productivity:state.productivity.get(draft.agent)??scores.productivity,weights:state.settings.weights,targets:{response:state.settings.responseTarget,handling:state.settings.handlingTarget}},imported_by:importedBy,updated_at:new Date().toISOString()});
   });
   return {matched,unmatched,missingAuth,periodStart:range.periodStart,periodEnd:range.periodEnd};
 }
@@ -862,9 +906,74 @@ function mergeMonthlyKpiSnapshots(existingRows,incomingRows,importedBy){
   });
   return merged;
 }
+async function reportQuality(month){
+  try{
+    const {data}=await authenticatedKpiRequest("/functions/v1/monthly-kpi-quality?month="+encodeURIComponent(month));
+    if(Array.isArray(data))return new Map(data.map(row=>[row.username,row.score]));
+  }catch(error){
+    // The existing Quality Calls API also works before the KPI database upgrade.
+  }
+  const start=month+"-01",[year,m]=month.split("-").map(Number);
+  const next=new Date(Date.UTC(year,m,1)).toISOString().slice(0,10);
+  async function fetchScores(dateColumn,legacy=false){
+    const rows=[];
+    for(let offset=0;;offset+=500){
+      const query=`quality_calls?select=id,agent_username,score&status=eq.evaluated&${dateColumn}=gte.${start}&${dateColumn}=lt.${next}${legacy?"&call_date=is.null":""}&order=id&limit=500&offset=${offset}`;
+      const {data}=await authenticatedKpiRequest(query);
+      rows.push(...data);
+      if(data.length<500)return rows;
+    }
+  }
+  const lists=await Promise.all([fetchScores("call_date"),fetchScores("created_at",true)]);
+  const scores=new Map();
+  for(const row of lists.flat()){
+    const employee=clean(row.agent_username).toLowerCase();
+    if(!employee||row.score==null||!Number.isFinite(Number(row.score)))continue;
+    const entry=scores.get(employee)||{total:0,count:0};
+    entry.total+=Number(row.score);
+    entry.count++;
+    scores.set(employee,entry);
+  }
+  return new Map([...scores].map(([employee,{total,count}])=>[employee,Number((total/count).toFixed(2))]));
+}
+let qualityLoadSequence=0;
+async function refreshReportQuality(){
+  if(state.analysis?.savedReading)return;
+  const sequence=++qualityLoadSequence,control=$("kpiQualityMonth"),status=$("kpiQualityStatus");
+  const calls=mergedNormalizedCalls();
+  const months=[...new Set(calls.filter(call=>call.date).map(call=>dateKey(call.date).slice(0,7)))].sort().reverse();
+  if(!months.length){$("kpiQualityTools").hidden=true;return}
+  const month=months[0];
+  control.textContent="Quality Calls · "+month;
+  $("kpiQualityTools").hidden=false;
+  status.textContent="Loading Quality Calls scores…";
+  state.quality.clear();
+  calculateKpis();renderKpi();
+  const [{data:users},scores]=await Promise.all([
+    authenticatedKpiRequest("trainer_users?select=username,full_name,role,active&active=eq.true&order=full_name"),
+    reportQuality(month)
+  ]);
+  if(sequence!==qualityLoadSequence||state.analysis?.savedReading)return;
+  state.qualityUsers=users;
+  state.qualityExtensions=new Map(calls.filter(call=>call.extension).map(call=>[call.agent,call.extension]));
+  let unmatched=0,scored=0;
+  for(const agent of state.analysis.agents){
+    const profile=qualityEmployee(agent.agent);
+    if(!profile){unmatched++;continue}
+    const score=scores.get(clean(profile.username).toLowerCase())??null;
+    if(score!==null)scored++;
+    state.quality.set(agent.agent,score);
+  }
+  calculateKpis();renderKpi();
+  status.textContent=`${scored} with scores · ${unmatched} unmatched`;
+}
+async function loadReportQualityPreview(){
+  try{await refreshReportQuality()}
+  catch(error){$("kpiQualityStatus").textContent=`Could not load Quality Calls scores: ${error.message}`}
+}
 async function prepareKpiMergePlan(){
   if(!state.analysis)throw new Error("Analyze the reports first.");
-  const {data:users,session}=await authenticatedKpiRequest("trainer_users?select=id,auth_user_id,username,full_name,role,active&order=full_name.asc");
+  const {data:users,session}=await authenticatedKpiRequest("trainer_users?select=id,auth_user_id,username,full_name,role,active&active=eq.true&order=full_name.asc");
   if(!Array.isArray(users)||!users.length)throw new Error("The employee directory is unavailable to this Admin account.");
   const importedBy=session.user_id||session.user?.id;
   if(!importedBy)throw new Error("Admin Auth user ID is missing. Sign in again.");
@@ -873,10 +982,10 @@ async function prepareKpiMergePlan(){
   const reportDates=[...mergedNormalizedCalls().map(call=>call.date),...mergedNormalizedPauses().flatMap(pause=>[pause.start,pause.end])].filter(date=>date instanceof Date&&!Number.isNaN(date.getTime()));
   const monthKeys=[...new Set(reportDates.map(date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`))].sort();
   if(!monthKeys.length)throw new Error("No valid report dates were found.");
-  const monthResults=monthKeys.map(monthKey=>{
+  const monthResults=await Promise.all(monthKeys.map(async monthKey=>{
     const [year,month]=monthKey.split("-").map(Number),from=new Date(year,month-1,1),to=new Date(year,month,1),monthDates=reportDates.filter(date=>date>=from&&date<to),latestReportDate=new Date(Math.max(...monthDates.map(date=>date.getTime())));
-    return buildMonthlyAgentSnapshots(users,importedBy,{now:latestReportDate,from,to,periodStart:`${monthKey}-01`,periodEnd:dateKey(latestReportDate)});
-  });
+    return buildMonthlyAgentSnapshots(users,importedBy,{now:latestReportDate,from,to,periodStart:`${monthKey}-01`,periodEnd:dateKey(latestReportDate)},await reportQuality(monthKey));
+  }));
   const result={matched:monthResults.flatMap(item=>item.matched),unmatched:[...new Set(monthResults.flatMap(item=>item.unmatched))],missingAuth:[...new Set(monthResults.flatMap(item=>item.missingAuth||[]))],periodStarts:monthResults.map(item=>item.periodStart),months:monthKeys};
   if(!result.matched.length){
     const details=[];
@@ -919,7 +1028,7 @@ async function publishAllKpiToEbook(){
     const plan=await prepareKpiMergePlan(),current=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',year:'numeric',month:'2-digit'}).formatToParts(new Date()),month=current.find(p=>p.type==='year').value+'-'+current.find(p=>p.type==='month').value;
     if(plan.result.months.some(value=>value>month))throw new Error('Future reporting months cannot be published.');
     if(!confirm(`Save ${plan.result.matched.length} historical readings for ${plan.result.months.join(', ')}? This replaces readings for these employees and months only.`))return;
-    await authenticatedKpiRequest('agent_kpi_monthly',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(plan.result.matched)});
+    await authenticatedKpiRequest('agent_kpi_monthly?entry=report',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(plan.result.matched)});
     showKpiSync('Performance readings saved to eBook and HR. UCM attendance was not changed.','success');
     await loadLatestSavedKpi();
   }catch(error){showKpiSync(error.message||String(error),'error')}
@@ -978,13 +1087,14 @@ async function deleteSelectedPublishedKpi(){
     button.disabled=false;button.textContent="Try Again";
   }
 }
-function loadStored(){try{Object.assign(state.settings,JSON.parse(localStorage.getItem("kpiAnalyzerSettings")||"{}"));state.quality=JSON.parse(localStorage.getItem("kpiAnalyzerQuality")||"{}")}catch{}const theme=localStorage.getItem("kpiAnalyzerTheme")||"dark";document.body.classList.toggle("dark",theme==="dark")}
+function loadStored(){try{state.qualityLinks=new Map(JSON.parse(localStorage.getItem("kpiAnalyzerQualityLinks")||"[]"));Object.assign(state.settings,JSON.parse(localStorage.getItem("monthlyKpiReportSettings")||"{}"));state.productivity=new Map(JSON.parse(localStorage.getItem("monthlyKpiProductivity")||"[]"))}catch{}const theme=localStorage.getItem("kpiAnalyzerTheme")||"light";document.body.classList.toggle("dark",theme==="dark")}
 function savedKpiDate(value){
   if(!value)return "--";
   const date=new Date(String(value).length===10?`${value}T00:00:00`:value);
   return Number.isNaN(date.getTime())?String(value):date.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
 }
 function hydrateSavedKpiReading(rows){
+  $("kpiQualityTools").hidden=true;
   const sum=(field)=>rows.reduce((total,row)=>total+Number(row[field]||0),0);
   const total=sum("total_calls"),answered=sum("answered_calls"),abandoned=sum("abandoned_calls");
   const weighted=(field,weightField)=>{if(rows.some(row=>row[field]==null&&row[weightField]>0))return null;const weight=sum(weightField);return weight?rows.reduce((value,row)=>value+Number(row[field]||0)*Number(row[weightField]||0),0)/weight:0};
@@ -1019,14 +1129,14 @@ async function loadLatestSavedKpi(){
       const {data}=await authenticatedKpiRequest(`agent_kpi_monthly?select=*&period_start=eq.${encodeURIComponent(latestMonth)}&order=kpi_score.desc`);
       savedRows=Array.isArray(data)?data:[];
     }
-  }catch(error){holder.innerHTML='<div class="latest-reading-empty">UCM data could not be loaded. No manual or cached reading has been substituted.</div>';return}
+  }catch(error){holder.innerHTML='<div class="latest-reading-empty">Published KPI readings could not be loaded.</div>';return}
   if(savedRows.length){
     const total=savedRows.reduce((sum,row)=>sum+Number(row.total_calls||0),0),answered=savedRows.reduce((sum,row)=>sum+Number(row.answered_calls||0),0);
     const scores=savedRows.map(row=>Number(row.kpi_score)).filter(Number.isFinite),best=[...savedRows].sort((a,b)=>Number(b.kpi_score||0)-Number(a.kpi_score||0))[0];
     reading={savedAt:savedRows.map(row=>row.updated_at).filter(Boolean).sort().pop(),from:savedRows.map(row=>row.data_from).filter(Boolean).sort()[0],to:savedRows.map(row=>row.data_to).filter(Boolean).sort().pop(),employees:savedRows.length,totalCalls:total,answered,averageKpi:scores.length?scores.reduce((sum,value)=>sum+value,0)/scores.length:0,bestKpi:Number(best?.kpi_score||0),bestAgent:best?.agent_name||best?.username||"-",published:true,historical:savedRows.some(row=>row.details?.source==="kpi_analyzer")};
-    hydrateSavedKpiReading(savedRows);
+    if(!state.rawCalls.length)hydrateSavedKpiReading(savedRows);
   }
-  if(!reading){holder.innerHTML='<div class="latest-reading-empty">No saved performance data yet. Upload a report in KPI Analyzer. UCM synchronizes login/logout attendance only.</div>';return}
+  if(!reading){holder.innerHTML='<div class="latest-reading-empty">No saved performance data yet. Upload a report to begin.</div>';return}
   renderLatestSavedKpiCard(reading);
 }
 function renderLatestSavedKpiCard(reading){
@@ -1041,7 +1151,29 @@ async function deleteLatestSavedKpiReading(){
   localStorage.removeItem(LATEST_ANALYZER_READING_KEY);await loadLatestSavedKpi();
   showNotice("The Analyzer reading was deleted. Published KPI data on eBook was not changed.","success");
 }
-$("nav").addEventListener("click",e=>{const button=e.target.closest("[data-view]");if(button)switchView(button.dataset.view)});
+const navGroups=$("nav").querySelectorAll(".kpi-nav-group");
+$("nav").addEventListener("click",event=>{
+  const button=event.target.closest("[data-view]");
+  if(!button)return;
+  switchView(button.dataset.view);
+  const group=button.closest(".kpi-nav-group");
+  if(group)group.querySelector("summary").focus();
+  navGroups.forEach(item=>{item.open=false});
+});
+for(const group of navGroups){
+  group.addEventListener("toggle",()=>{
+    if(group.open)navGroups.forEach(item=>{if(item!==group)item.open=false});
+  });
+  group.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&group.open){
+      group.open=false;
+      group.querySelector("summary").focus();
+    }
+  });
+}
+document.addEventListener("click",event=>{
+  if(!$("nav").contains(event.target))navGroups.forEach(group=>{group.open=false});
+});
 $("view-dashboard").addEventListener("click",event=>{const button=event.target.closest("[data-view]");if(button)switchView(button.dataset.view)});
 document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>switchView(button.dataset.go)));
 $("quickCategory").addEventListener("change",event=>{if(event.target.value)switchView(event.target.value)});
@@ -1068,24 +1200,15 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeDeleteK
 async function bootKpiAdminPage(){
   try{
     await verifyKpiAdminAccess();
-    loadStored();renderSettings();renderDetected();renderFiles();const liveRows=await loadUcmKpiSource();await loadLatestSavedKpi();switchView(liveRows?'dashboard':'home');
-    globalThis.NewtelUcmToken=async()=>{
-      let session=verifiedKpiAdminSession;
-      if(!session?.access_token)session=await verifyKpiAdminAccess();
-      if(session.expires_at&&session.expires_at*1000<Date.now()+30000){session=await refreshKpiSession(session);if(!session)throw Error('Admin session expired. Sign in again.');verifiedKpiAdminSession=session}
-      return session.access_token;
-    };
-    const live=$('analyzerUcmLive');live.hidden=false;live.setAttribute('live','');
-    let liveFingerprint='';
-    live.addEventListener('ucm-performance',event=>{if(event.detail.complete&&!state.files.length){const fingerprint=JSON.stringify(event.detail.rows.map(({updated_at,...row})=>row));if(fingerprint!==liveFingerprint){liveFingerprint=fingerprint;hydrateSavedKpiReading(event.detail.rows);showNotice('Live UCM call performance · refreshes every five minutes. Quality is not estimated.')}}});
-    const module=document.createElement('script');module.type='module';module.src='ucm-performance-ui.js?v=1';document.head.append(module);
+    loadStored();renderSettings();renderDetected();renderFiles();switchView('home');
+    await loadLatestSavedKpi();
   }catch(error){
     const gate=$("kpiAuthGate");if(gate)gate.classList.add("denied");
     if($("kpiAuthTitle"))$("kpiAuthTitle").textContent="Access denied";
     if($("kpiAuthMessage"))$("kpiAuthMessage").textContent=error.message||"Administrator access is required.";
   }
 }
-bootKpiAdminPage();
+if (window.parent !== window && new URLSearchParams(location.search).get("embedded") === "1") bootKpiAdminPage();
 </script>
 </body>
 </html>

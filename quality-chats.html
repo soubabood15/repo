@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Evaluations | NEWTEL</title>
+  <link rel="stylesheet" href="assets/css/quality-chats.css?v=2">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/js/session-idle.js?v=3"></script>
+  <script defer src="assets/js/quality-chats.js?v=4"></script>
+</head>
+<body>
+  <header class="chat-header">
+    <a class="chat-wordmark" href="ebook.html" aria-label="NEWTEL eBook">NEW<span>TEL</span></a>
+    <h1>Chat Evaluations</h1>
+    <a class="chat-button secondary" id="qualityBack" href="quality_calls.html">Back to Quality</a>
+  </header>
+  <main>
+    <p id="chatStatus" role="status">Checking your session…</p>
+    <a id="chatSignIn" href="ebook.html" hidden>Sign in through eBook</a>
+    <section class="chat-card" id="chatCreate" hidden>
+      <h2 id="chatFormHeading">New evaluation</h2>
+      <form id="chatEvaluationForm">
+        <div class="chat-form-grid">
+          <label>Ticket number<input name="ticket_number" maxlength="120" required></label>
+          <label>Employee<select name="employee_username" required><option value="">Select employee</option></select></label>
+          <label>First opened date<input name="opened_at" type="date"></label>
+          <label>Delay (minutes)<input name="delay_minutes" type="number" min="0" step="1" inputmode="numeric" placeholder="45"></label>
+          <label>Contact category<input name="contact_category" maxlength="120" required></label>
+          <label>Mistake<input name="mistake" maxlength="250"></label>
+          <label>Type of mistake<input name="mistake_type" maxlength="250"></label>
+          <label class="chat-wide">Customer suggestions<textarea name="customer_suggestions" maxlength="4000" rows="2"></textarea></label>
+          <label class="chat-wide">Notes<textarea name="notes" maxlength="4000" rows="2"></textarea></label>
+        </div>
+        <div class="chat-form-actions">
+          <button class="chat-button" type="submit">Save evaluation</button>
+          <button class="chat-button secondary" type="button" id="chatCancelEdit" hidden>Cancel edit</button>
+        </div>
+        <p id="chatFormStatus" role="status"></p>
+      </form>
+    </section>
+    <section class="chat-card" id="chatHistory" hidden>
+      <h2>Saved evaluations</h2>
+      <form id="chatFilters">
+        <label>Opened from<input type="date" name="from"></label>
+        <label>Opened through<input type="date" name="to"></label>
+        <button class="chat-button secondary" type="submit">Filter</button>
+        <button class="chat-button" type="button" id="chatExport" hidden>Export Excel</button>
+      </form>
+      <p id="chatListStatus" role="status"></p>
+      <div class="chat-table-wrap" tabindex="0" role="region" aria-label="Saved chat evaluations">
+        <table>
+          <thead><tr id="chatColumns"></tr></thead>
+          <tbody id="chatRows"></tbody>
+        </table>
+      </div>
+      <button class="chat-button secondary" type="button" id="chatMore" hidden>Load more</button>
+    </section>
+  </main>
+</body>
+</html>

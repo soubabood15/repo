@@ -4,14 +4,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {createUcmDayHandler} from '../ucm-day-cache.js';
+import {createUcmDayHandler} from '../server/ucm-day-cache.js';
 import {connectorHeaders} from '../connector/ucm-queue-runtime.mjs';
 import {createDaySummary,validDaySummary} from '../connector/ucm-day-summary.mjs';
-import {dayReportsToKpi} from '../ucm-day-report.js';
+import {dayReportsToKpi} from '../assets/js/ucm-day-report.js';
 import {createPauseTracker} from '../connector/ucm-pause-tracker.mjs';
-import {ucmPresence} from '../ucm-presence.js';
+import {ucmPresence} from '../server/ucm-presence.js';
 import {startDaySync} from '../connector/ucm-day-sync.mjs';
-import {reserveDayRequest,claimDayRequest,finishDayRequest} from '../ucm-request-lock.js';
+import {reserveDayRequest,claimDayRequest,finishDayRequest} from '../server/ucm-request-lock.js';
 function fixture(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ucm-days-')),file=path.join(dir,'db.sqlite'),quote=v=>v===null?'NULL':typeof v==='number'?String(v):"'"+String(v).replaceAll("'","''")+"'",sql=text=>JSON.parse(execFileSync('sqlite3',['-json',file],{input:text,encoding:'utf8'})||'[]');
   const db={prepare(text){return {args:[],bind(...a){this.args=a;return this},compile(){let i=0;return text.replace(/\?/g,()=>quote(this.args[i++]))},async all(){return {results:sql(this.compile())}},async first(){return sql(this.compile())[0]||null},async run(){sql(this.compile());return {success:true}}}}};

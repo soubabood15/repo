@@ -6,7 +6,7 @@ const html=fs.readFileSync(new URL('../kb_admin.html',import.meta.url),'utf8');
 test('admin inline scripts parse and the account form preserves its existing unique IDs',()=>{
   for(const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(match[1].trim())new vm.Script(match[1]);
   for(const id of ['trFullName','trUsername','trPassword','trRole','addTrainerBtn','trainersTable','userRoleFilter','userSearch'])assert.equal((html.match(new RegExp(`id="${id}"`,'g'))||[]).length,1,id);
-  assert.match(html,/href="admin-pages.css\?v=\d+"/);
+  assert.match(html,/href="assets\/css\/admin-pages.css\?v=\d+"/);
 });
 test('directory search and role filter render safely without changing accounts',()=>{
   const users=[{id:'1',username:'110',full_name:'Agent One',role:'agent',active:true},{id:'2',username:'1200',full_name:'Quality Two',role:'quality',active:false}];
@@ -20,7 +20,7 @@ test('directory search and role filter render safely without changing accounts',
   assert.equal(users.length,2);assert.equal(users[1].active,false);
 });
 test('entry animation supports reduced motion and users become mobile cards',()=>{
-  const css=fs.readFileSync(new URL('../admin-pages.css',import.meta.url),'utf8');
+  const css=fs.readFileSync(new URL('../assets/css/admin-pages.css',import.meta.url),'utf8');
   assert.match(css,/@keyframes adminPageEnter/);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css,/animation:none!important/);

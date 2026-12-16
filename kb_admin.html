@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="session-idle.js?v=3" defer></script>
+<script src="assets/js/session-idle.js?v=3" defer></script>
 <title>KB Admin</title>
 <script
   src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
   integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug"
   crossorigin="anonymous">
 </script>
-<script src="login-guard.js?v=1" defer></script>
+<script src="assets/js/login-guard.js?v=1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="vendor/fflate.min.js"></script>
 <style>
@@ -1294,7 +1294,7 @@ html,body{background:var(--admin-shell)!important}
 .tabs .tab{position:relative;width:100%!important;min-height:44px!important;margin:1px 0!important;padding:0 12px 0 43px!important;display:flex!important;align-items:center!important;border:1px solid transparent!important;border-radius:10px!important;color:#b8c6d8!important;background:transparent!important;text-align:left!important;direction:ltr!important;font-size:11px!important;font-weight:680!important;transition:.16s!important}
 .tabs .tab:before{position:absolute;left:12px;top:50%;width:22px;height:22px;display:grid;place-items:center;transform:translateY(-50%);border-radius:7px;color:#90a8c4;background:rgba(255,255,255,.06);font-size:11px;font-weight:850}
 .tabs .tab[data-tab="dashboard"]:before{content:"⌂"}.tabs .tab[data-tab="requests"]:before{content:"✓"}.tabs .tab[data-tab="knowledge"]:before{content:"K"}.tabs .tab[data-tab="trainers"]:before{content:"U"}.tabs .tab[data-tab="ebookPermissions"]:before{content:"P"}.tabs .tab[data-tab="designerPermissions"]:before{content:"D"}.tabs .tab[data-tab="agent360"]:before{content:"👤"}.tabs .tab[data-tab="liveActivity"]:before{content:"●"}.tabs .tab[data-tab="shiftSchedule"]:before{content:"▦"}.tabs .tab[data-tab="shiftSwaps"]:before{content:"⇄"}.tabs .tab[data-tab="systemControl"]:before{content:"⚙"}
-.tabs .tab[data-external="KPI.html"]:before{content:"%"}
+.tabs .tab[data-tab="monthlyKpi"]:before{content:"%"}
 .tabs .tab[data-tab="qualityCalls"]:before{content:"♫"}.tabs .tab[data-tab="qaTracker"]:before{content:"★"}
 .tabs .tab:hover{color:#fff!important;background:rgba(255,255,255,.07)!important;transform:none!important}.tabs .tab.active{color:#fff!important;background:linear-gradient(135deg,#2f6fed,#168ec0)!important;box-shadow:0 8px 18px rgba(0,0,0,.18)!important}.tabs .tab.active:before{color:#1d4ed8;background:#fff}
 .top{position:sticky!important;top:12px!important;z-index:80!important;min-height:72px!important;margin:0 0 16px!important;padding:10px 13px!important;border:1px solid var(--admin-line)!important;border-radius:16px!important;background:rgba(255,255,255,.94)!important;box-shadow:0 8px 28px rgba(15,29,50,.07)!important;backdrop-filter:blur(14px)!important}.admin-top-mark{width:46px!important;height:46px!important;min-width:46px!important;border-radius:12px!important;background:linear-gradient(145deg,#101b2d,#2563eb)!important}.admin-top-identity small{color:#2563eb!important}.top .admin-top-identity h2{font-size:19px!important}
@@ -2062,16 +2062,23 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
 .tabs .tab[data-tab="ucmOperations"]:before{content:"☎"}
 
 </style>
-<link rel="stylesheet" href="admin-redesign.css?v=1">
-<link rel="stylesheet" href="admin-pages.css?v=3">
-<link rel="stylesheet" href="shift-planner.css?v=3">
-<script src="schedule-role-groups.js?v=1"></script>
-<script src="shift-planner.js?v=3"></script>
-<script src="quality-cache.js?v=1"></script>
-<script src="qa-quality-sync.js?v=2"></script>
-<script src="quality-admin-tools.js?v=3"></script>
+<link rel="stylesheet" href="assets/css/admin-redesign.css?v=1">
+<link rel="stylesheet" href="assets/css/admin-pages.css?v=3">
+<link rel="stylesheet" href="assets/css/shift-planner.css?v=7">
+<script src="assets/js/schedule-role-groups.js?v=1"></script>
+<script src="assets/js/shift-planner.js?v=4"></script>
+<script src="assets/js/quality-cache.js?v=1"></script>
+<script src="assets/js/qa-quality-sync.js?v=2"></script>
+<script src="assets/js/quality-admin-tools.js?v=3"></script>
+<script src="assets/js/quality-recording-player.js?v=1"></script>
+<script src="assets/js/quality-admin-audio.js?v=1"></script>
+<link rel="stylesheet" href="assets/css/quality-recording-player.css?v=1">
+<style>.quality-admin-player.ucm-linked-player{display:block}.quality-admin-player.ucm-linked-player[hidden]{display:none}.ucm-linked-player [data-ucm-audio-status]{font-size:11px;color:#667085}.ucm-linked-player .quality-audio-player{margin:8px 0 0}.quality-admin-actions [data-admin-ucm-play]{color:#175cd3;background:#eef4ff}</style>
+<link rel="stylesheet" href="assets/css/admin-ebook-theme.css?v=6">
+<link rel="stylesheet" href="assets/css/ebook-tasks.css?v=1">
+<script src="assets/js/ebook-tasks.js?v=1" defer></script>
 </head>
-<body>
+<body class="admin-ebook-theme">
 <script>if(!localStorage.getItem('ebookAuthSession'))location.replace('ebook.html');</script>
 <div class="login" id="loginScreen" style="display:none!important" aria-hidden="true">
   <div class="box">
@@ -2088,7 +2095,7 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
 
 <div class="app" id="app">
   <div class="tabs" id="adminSideMenu" role="navigation" aria-label="Admin navigation">
-    <div class="admin-side-brand"><div class="admin-side-logo">N</div><div><strong>Newtel Control</strong><small>OPERATIONS CENTER</small></div><i class="admin-health-dot" id="adminHealthDot" title="System health"></i></div>
+    <div class="admin-side-brand"><strong id="adminSidebarName"></strong></div>
     <button class="tab active" data-tab="dashboard">Dashboard</button>
     <div class="admin-nav-group" data-nav-group="administration"><button class="admin-nav-group-toggle" type="button" aria-expanded="false"><span class="nav-group-icon">A</span><span>Administration</span><span class="nav-group-arrow">⌄</span></button><div class="admin-nav-group-content"><div>
       <button class="tab" data-tab="requests">Requests</button>
@@ -2098,6 +2105,8 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
       <button class="tab" type="button" data-tab="attendanceRecords">Attendance records</button>
       <button class="tab" data-tab="ebookPermissions">Project Permissions</button>
       <button class="tab" data-tab="designerPermissions">Designer Permissions</button>
+      <button class="tab" data-tab="ejarjarTasks">EJARJAR TASKS</button>
+      <button class="tab" data-tab="leaderTasks">Leader Tasks</button>
       <button class="tab" data-tab="systemControl">System Control</button>
     </div></div></div>
     <div class="admin-nav-group" data-nav-group="agents"><button class="admin-nav-group-toggle" type="button" aria-expanded="false"><span class="nav-group-icon">U</span><span>Agents</span><span class="nav-group-arrow">⌄</span></button><div class="admin-nav-group-content"><div>
@@ -2112,15 +2121,16 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
       <button class="tab" data-tab="attendanceAnalyzer">Attendance analysis</button>
     </div></div></div>
     <div class="admin-nav-group" data-nav-group="quality"><button class="admin-nav-group-toggle" type="button" aria-expanded="false"><span class="nav-group-icon">Q</span><span>Quality</span><span class="nav-group-arrow">⌄</span></button><div class="admin-nav-group-content"><div>
-      <button class="tab" data-external="KPI.html">KPI Analyzer</button>
+      <button class="tab" data-tab="monthlyKpi">KPI Analyzer</button>
       <button class="tab" data-tab="qualityCalls">Quality Calls</button>
+      <button class="tab" type="button" data-external="quality-chats.html?from=admin">Chat Evaluations ↗</button>
       <button class="tab" data-tab="qaTracker">QA Tracker</button>
     </div></div></div>
-    <button class="admin-sidebar-logout" id="logoutBtn" type="button">Logout</button>
   </div>
   <button type="button" id="adminMenuBackdrop" class="admin-menu-backdrop" aria-label="Close side menu" tabindex="-1"></button>
   <header class="workspace-bar">
-    <button type="button" id="adminSidebarToggle" class="workspace-menu-toggle" aria-controls="adminSideMenu" aria-expanded="true" aria-label="Hide side menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <button type="button" id="adminSidebarToggle" class="workspace-menu-toggle" aria-controls="adminSideMenu" aria-expanded="true" aria-label="Hide side menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+    <a class="admin-portal-wordmark" href="ebook.html" aria-label="Back to the eBook">NEW<span>TEL</span></a>
     <div class="workspace-heading">
       <span class="workspace-kicker">NEWTEL / ADMIN</span>
       <h1 id="workspaceTitle">Overview</h1>
@@ -2129,7 +2139,7 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
     <div class="workspace-actions">
       <div class="workspace-date"><span>Today</span><strong id="workspaceDate">—</strong></div>
       <button class="workspace-refresh" type="button" onclick="refreshDashboard()" aria-label="Refresh current view">↻</button>
-      <span class="workspace-avatar" aria-hidden="true">AD</span>
+      <button class="admin-header-logout" id="logoutBtn" type="button">Logout</button>
     </div>
   </header>
 
@@ -2256,7 +2266,7 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
     <header class="users-page-heading"><div><span class="admin-section-kicker">TEAM DIRECTORY</span><h2>People & access</h2><p>Manage accounts, roles and access from one place.</p></div><span class="users-directory-tag">Account management</span></header>
     <div class="msg" id="trainerMsg"></div>
     <div class="users-role-stats" id="usersRoleStats"></div>
-    <div class="users-workspace"><aside class="users-create-card"><div class="users-create-icon" aria-hidden="true">＋</div><h3>Create an account</h3><p>Add a team member and choose their role.</p>
+    <div class="users-workspace"><aside class="users-create-card"><div class="users-create-icon" aria-hidden="true">＋</div><h3>Create an account</h3><p>Create Sales Hub accounts as agent. A Sales Hub admin assigns the sales role and company.</p>
     <div class="users-create-fields">
       <label for="trFullName">Full name<input id="trFullName" placeholder="Employee full name" autocomplete="name"></label>
       <label for="trUsername">Username<input id="trUsername" placeholder="Employee ID or username" autocomplete="off"></label>
@@ -2296,7 +2306,7 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
   <h2>Attendance records</h2><p>Add, correct or delete a daily punch. All changes require a reason and are audited.</p>
   <div id="adminAttendanceRecords"></div>
 </section>
-<link rel="stylesheet" href="hr-records.css?v=3"><script src="hr-auth.js?v=3" defer></script><script src="hr-attendance-admin.js?v=3" type="module"></script>
+<link rel="stylesheet" href="assets/css/hr-records.css?v=3"><script src="assets/js/hr-auth.js?v=3" defer></script><script src="assets/js/hr-attendance-admin.js?v=3" type="module"></script>
 <section class="panel" id="ebookPermissions">
   <h2>Project Permissions</h2>
   <div class="msg" id="permissionMsg"></div>
@@ -2361,8 +2371,6 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
     </div>
     <span class="shift-page-badge">7 DAY PLANNER</span>
   </div>
-  <div class="msg" id="shiftMsg"></div>
-
   <div class="planner-toolbar">
     <div class="planner-week"><button type="button" onclick="moveScheduleWeek(-7)" aria-label="Previous week">‹</button><label>Week of<input id="scheduleWeekDate" type="date" onchange="handleScheduleWeekChange()"></label><button type="button" onclick="moveScheduleWeek(7)" aria-label="Next week">›</button></div>
     <label class="planner-search">Find an employee<input id="plannerSearch" type="search" placeholder="Name or employee ID" oninput="renderWeeklySchedulePreview()"></label>
@@ -2370,105 +2378,9 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
     <button type="button" onclick="exportWeeklySchedule()">Export Excel</button>
     <button type="button" onclick="copyPlannerPreviousWeek()">Copy previous week</button>
   </div>
+  <div class="msg" id="shiftMsg" role="status"></div>
   <div class="planner-savebar"><div><strong id="plannerDraftCount">All changes saved</strong><small>Choose a shift code in each cell. MAN opens custom hours. Copy → fills the rest of that employee’s week.</small></div><button type="button" onclick="discardPlannerDrafts()">Discard changes</button><button type="button" id="plannerSaveAll" onclick="savePlannerDrafts()">Save changes</button></div>
   <details class="planner-code-reference"><summary>Shift codes · A–P (9 hours) / AA–PP (12 hours)</summary><div id="plannerCodeReference"></div></details>
-  <details class="planner-advanced"><summary>Advanced single-employee editor</summary>
-
-  <div class="permission-toolbar shift-user-toolbar">
-    <div class="shift-user-picker">
-      <label for="shiftUserSelect">Employee</label>
-      <select id="shiftUserSelect" onchange="handleShiftUserSelection()">
-        <option value="">Select User</option>
-      </select>
-      <span class="request-summary" id="shiftSummary">Select an employee to manage their schedule</span>
-    </div>
-    <div class="shift-toolbar-actions">
-      <button class="ghost shift-refresh-button" type="button" onclick="loadShiftUsers()">Refresh</button>
-      <button class="ghost shift-export-button" type="button" onclick="exportWeeklySchedule()">Export Excel</button>
-      <button class="green shift-save-button" type="button" onclick="saveUserShiftSchedule()">Save schedule</button>
-    </div>
-  </div>
-
-  <div class="shift-builder-label"><span>01</span><div><strong>Week setup</strong><small>Choose the week and set the default working hours.</small></div></div>
-  <div class="shift-quick-builder">
-    <label>Shift code
-      <input id="quickShiftPreset" type="text" list="shiftPresetOptions" value="A" maxlength="3" autocomplete="off" placeholder="A–P or AA–PP" oninput="handleQuickShiftPreset()">
-      <datalist id="shiftPresetOptions"></datalist>
-    </label>
-    <label>Start time
-      <input id="quickShiftStart" type="time" value="08:00" disabled>
-    </label>
-    <label>End time
-      <input id="quickShiftEnd" type="time" value="17:00" disabled>
-    </label>
-    <div class="shift-quick-actions">
-      <button class="primary apply-all-days" type="button" onclick="applyQuickShiftTemplate()">Apply to All 7 Days</button>
-      <button class="ghost" type="button" onclick="clearShiftWeek()">Clear Week</button>
-    </div>
-  </div>
-  <div class="shift-preset-buttons" id="shiftPresetButtons" aria-label="Visible shift code list"></div>
-  <div class="shift-code-legend" id="shiftCodeLegend"></div>
-
-<div class="shift-builder-label shift-days-label"><span>02</span><div><strong>Fine-tune each day</strong><small>Adjust individual days or mark them as off.</small></div></div>
-<div class="shift-grid">
-  <div class="shift-card" data-day="sun">
-    <span>Sunday</span>
-    <input id="shift_sun_date" class="shift-date-input" type="date" onchange="handleShiftDateChange()">
-    <input id="shift_sun_code" class="shift-day-code" type="text" list="shiftPresetOptions" maxlength="2" placeholder="A–E / AA–EE" oninput="applyDayShiftCode('sun')">
-    <label class="shift-off-row"><input id="shift_sun_off" type="checkbox" onchange="toggleShiftOff('sun')"> OFF</label>
-    <div class="shift-time-row"><input id="shift_sun_start" type="time" oninput="handleDayTimeInput('sun')"><span>to</span><input id="shift_sun_end" type="time" oninput="handleDayTimeInput('sun')"></div>
-  </div>
-
-  <div class="shift-card" data-day="mon">
-    <span>Monday</span>
-    <input id="shift_mon_date" class="shift-date-input" type="date" onchange="handleShiftDateChange()">
-    <input id="shift_mon_code" class="shift-day-code" type="text" list="shiftPresetOptions" maxlength="2" placeholder="A–E / AA–EE" oninput="applyDayShiftCode('mon')">
-    <label class="shift-off-row"><input id="shift_mon_off" type="checkbox" onchange="toggleShiftOff('mon')"> OFF</label>
-    <div class="shift-time-row"><input id="shift_mon_start" type="time" oninput="handleDayTimeInput('mon')"><span>to</span><input id="shift_mon_end" type="time" oninput="handleDayTimeInput('mon')"></div>
-  </div>
-
-  <div class="shift-card" data-day="tue">
-    <span>Tuesday</span>
-    <input id="shift_tue_date" class="shift-date-input" type="date" onchange="handleShiftDateChange()">
-    <input id="shift_tue_code" class="shift-day-code" type="text" list="shiftPresetOptions" maxlength="2" placeholder="A–E / AA–EE" oninput="applyDayShiftCode('tue')">
-    <label class="shift-off-row"><input id="shift_tue_off" type="checkbox" onchange="toggleShiftOff('tue')"> OFF</label>
-    <div class="shift-time-row"><input id="shift_tue_start" type="time" oninput="handleDayTimeInput('tue')"><span>to</span><input id="shift_tue_end" type="time" oninput="handleDayTimeInput('tue')"></div>
-  </div>
-
-  <div class="shift-card" data-day="wed">
-    <span>Wednesday</span>
-    <input id="shift_wed_date" class="shift-date-input" type="date" onchange="handleShiftDateChange()">
-    <input id="shift_wed_code" class="shift-day-code" type="text" list="shiftPresetOptions" maxlength="2" placeholder="A–E / AA–EE" oninput="applyDayShiftCode('wed')">
-    <label class="shift-off-row"><input id="shift_wed_off" type="checkbox" onchange="toggleShiftOff('wed')"> OFF</label>
-    <div class="shift-time-row"><input id="shift_wed_start" type="time" oninput="handleDayTimeInput('wed')"><span>to</span><input id="shift_wed_end" type="time" oninput="handleDayTimeInput('wed')"></div>
-  </div>
-
-  <div class="shift-card" data-day="thu">
-    <span>Thursday</span>
-    <input id="shift_thu_date" class="shift-date-input" type="date" onchange="handleShiftDateChange()">
-    <input id="shift_thu_code" class="shift-day-code" type="text" list="shiftPresetOptions" maxlength="2" placeholder="A–E / AA–EE" oninput="applyDayShiftCode('thu')">
-    <label class="shift-off-row"><input id="shift_thu_off" type="checkbox" onchange="toggleShiftOff('thu')"> OFF</label>
-    <div class="shift-time-row"><input id="shift_thu_start" type="time" oninput="handleDayTimeInput('thu')"><span>to</span><input id="shift_thu_end" type="time" oninput="handleDayTimeInput('thu')"></div>
-  </div>
-
-  <div class="shift-card" data-day="fri">
-    <span>Friday</span>
-    <input id="shift_fri_date" class="shift-date-input" type="date" onchange="handleShiftDateChange()">
-    <input id="shift_fri_code" class="shift-day-code" type="text" list="shiftPresetOptions" maxlength="2" placeholder="A–E / AA–EE" oninput="applyDayShiftCode('fri')">
-    <label class="shift-off-row"><input id="shift_fri_off" type="checkbox" onchange="toggleShiftOff('fri')"> OFF</label>
-    <div class="shift-time-row"><input id="shift_fri_start" type="time" oninput="handleDayTimeInput('fri')"><span>to</span><input id="shift_fri_end" type="time" oninput="handleDayTimeInput('fri')"></div>
-  </div>
-
-  <div class="shift-card" data-day="sat">
-    <span>Saturday</span>
-    <input id="shift_sat_date" class="shift-date-input" type="date" onchange="handleShiftDateChange()">
-    <input id="shift_sat_code" class="shift-day-code" type="text" list="shiftPresetOptions" maxlength="2" placeholder="A–E / AA–EE" oninput="applyDayShiftCode('sat')">
-    <label class="shift-off-row"><input id="shift_sat_off" type="checkbox" onchange="toggleShiftOff('sat')"> OFF</label>
-    <div class="shift-time-row"><input id="shift_sat_start" type="time" oninput="handleDayTimeInput('sat')"><span>to</span><input id="shift_sat_end" type="time" oninput="handleDayTimeInput('sat')"></div>
-  </div>
-</div>
-
-  </details>
   <div class="planner-table-heading"><h3>Team schedule</h3><span id="plannerWeekLabel">Selected week</span></div>
 
   <div class="month-schedule-holder" id="monthlyScheduleHolder">
@@ -2522,6 +2434,11 @@ body.admin-sidebar-hidden .admin-sidebar-toggle{right:8px!important;border-right
   </div>
 </section>
 <style>.quality-access-card{margin-top:14px;padding:15px;border:1px solid #bfdbfe;border-radius:15px;background:#eff6ff}.quality-access-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.quality-access-top strong{color:#173b70}.quality-access-top span{color:#64748b;font-size:9px}.quality-access-list{display:grid;gap:8px}.quality-access-row{display:flex;align-items:center;gap:12px;padding:11px;border:1px solid #dbeafe;border-radius:11px;background:#fff}.quality-access-row>div:first-child{min-width:0;flex:1}.quality-access-row strong,.quality-access-row small{display:block}.quality-access-row small{margin-top:4px;color:#64748b;font-size:9px}.quality-access-actions{display:flex;gap:7px}.quality-access-status{padding:6px 8px;border-radius:8px;color:#b45309;background:#fef3c7;font-size:9px;font-weight:900}.quality-access-status.approved{color:#047857;background:#dcfce7}.quality-access-status.rejected,.quality-access-status.revoked{color:#b42318;background:#fee2e2}@media(max-width:600px){.quality-access-row{align-items:stretch;flex-direction:column}.quality-access-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}}</style>
+<section class="panel" id="ejarjarTasks" data-task-view="admin"></section>
+<section class="panel" id="leaderTasks" data-task-view="leader"></section>
+<section class="panel" id="monthlyKpi">
+  <iframe id="kpiReportFrame" title="KPI report analyzer" style="display:block;width:100%;height:82vh;min-height:540px;border:0"></iframe>
+</section>
 <section class="panel" id="qualityCalls">
   <div class="quality-admin-head"><div><span>QUALITY CONTROL</span><h2>Employee evaluations</h2><p>Choose a month and an employee to review all their calls.</p></div><a href="quality_calls.html" target="_blank" rel="noopener">Open Quality page ↗</a></div>
   <div class="msg" id="qualityCallMsg"></div>
@@ -2920,9 +2837,10 @@ async function login(){
 }
 function openApp(){
   $('loginScreen').style.display='none';
-  $('app').style.display='block';
+  $('adminSidebarName').textContent=currentAdmin.full_name || currentAdmin.username;
+  $('app').style.display='grid';
   if($('welcome'))$('welcome').textContent=`Welcome, ${currentAdmin.full_name || currentAdmin.username}`;
-  openAdminTab('dashboard',true);
+  openAdminTab(location.hash === '#monthlyKpi' ? 'monthlyKpi' : 'dashboard',true);
   if(liveActivityTimer) clearInterval(liveActivityTimer);
   liveActivityTimer = setInterval(()=>{if(!document.hidden&&['dashboard','liveActivity','agent360'].includes(activeAdminTab))loadLiveActivity()},60000);
   if(systemHealthTimer) clearInterval(systemHealthTimer);
@@ -4337,12 +4255,7 @@ async function saveUserShiftSchedule(){
 
 function getShiftForDate(username,dateValue){
 
-  const exact = getAppControlValue('shift_' + username + '_' + dateValue);
-  if(exact) return exact;
-
-  const date = new Date(dateValue + 'T00:00:00');
-  const dayKey = WEEKDAY_BY_DATE[date.getDay()];
-  return getAppControlValue('shift_' + username + '_' + dayKey) || 'OFF';
+  return plannerSavedShift(username,dateValue);
 }
 
 function getScheduleUsers(){
@@ -4778,13 +4691,7 @@ function getSwapStatusLabel(status){
 function getAdminShiftForDate(username,dateValue){
   if(!username || !dateValue) return '--';
 
-  const exact = getAppControlValue('shift_' + username + '_' + dateValue);
-  if(exact) return exact;
-
-  const date = new Date(dateValue + 'T00:00:00');
-  const dayKey = WEEKDAY_BY_DATE[date.getDay()];
-
-  return getAppControlValue('shift_' + username + '_' + dayKey) || 'Not Assigned';
+  return plannerSavedShift(username,dateValue) || 'Not Assigned';
 }
 
 function renderSwapRequestsTable(){
@@ -4913,10 +4820,8 @@ async function approveSwapRequest(id){
   const dayKey = WEEKDAY_BY_DATE[date.getDay()];
   const dayLabel = SHIFT_DAYS.find(day => day.key === dayKey)?.label || dayKey;
 
-  const requesterShift = getAppControlValue('shift_' + requester + '_' + dateValue)
-    || getAppControlValue('shift_' + requester + '_' + dayKey);
-  const targetShift = getAppControlValue('shift_' + target + '_' + dateValue)
-    || getAppControlValue('shift_' + target + '_' + dayKey);
+  const requesterShift = plannerSavedShift(requester,dateValue);
+  const targetShift = plannerSavedShift(target,dateValue);
 
   if(!requesterShift || !targetShift){
     return showMsg(
@@ -5185,6 +5090,10 @@ async function loadAdminTabData(tabId,force=false){
     systemControl:async()=>{await Promise.all([loadAppControl(),loadAutoAnswerSchedule()]);await checkSystemHealth(false)},
     qualityCalls:async()=>{if(!usersCache.length)await loadTrainers();refreshQualityCallAgents();if($('qualityCallDate')&&!$('qualityCallDate').value)$('qualityCallDate').value=new Date().toISOString().slice(0,10);await Promise.all([loadAdminQualityCalls(),loadQualityAccessRequests()])},
     qaTracker:async()=>{if(!usersCache.length)await loadTrainers();refreshQaAgents();await loadQaMonth()},
+    monthlyKpi:async()=>{
+      const frame=$('kpiReportFrame');
+      if(!frame.getAttribute('src'))frame.src='KPI.html?embedded=1';
+    },
     attendanceAnalyzer:async()=>{}
   };
   const task=Promise.resolve().then(()=>loaders[tabId]?.()).then(()=>loadedAdminTabs.add(tabId)).finally(()=>loadingAdminTabs.delete(tabId));
@@ -5353,7 +5262,6 @@ async function checkSystemHealth(manual=false){
 
   $('healthCheckedAt').textContent='Last full check: '+new Date().toLocaleTimeString();
   summary.className='health-summary '+(level==='healthy'?'':level);
-  if($('adminHealthDot'))$('adminHealthDot').className='admin-health-dot '+level;
   summary.querySelector('span').textContent=failed.length
     ? `${failed.length} service${failed.length===1?' is':'s are'} unavailable: ${failed.map(item=>item.key).join(', ')}.`
     : slow.length
@@ -5504,6 +5412,9 @@ const adminPageMeta={
   shiftSchedule:['Shift planner','Build and publish weekly team schedules.'],
   shiftSwaps:['Swap requests','Review shift swaps that need a final decision.'],
   attendanceAnalyzer:['Attendance analyzer','Analyze device records and missing checkouts.'],
+  ejarjarTasks:['EJARJAR TASKS','Manage shift handover entries.'],
+  leaderTasks:['Leader Tasks','Assign and track daily employee tasks.'],
+  monthlyKpi:['KPI Analyzer','Upload call reports and publish monthly employee performance.'],
   qualityCalls:['Quality calls','Upload evaluations and track quality reviews.'],
   qaTracker:['QA tracker','Record and compare daily quality scores.']
 };
@@ -5678,13 +5589,14 @@ async function deleteSelectedQualityCalls(){
 }
 
 function renderAdminQualityCalls(){
+  stopAdminQualityRecordings();
   const holder=$('qualityAdminList');if(!holder)return;
   const filter=$('qualityCallFilter')?.value||'all',employee=$('qualityCallEmployeeFilter')?.value||'all';
   const selectedMonth=$('qualityBrowseMonth')?.value||'';
   let rows=qualityCallsCache;if(filter!=='all')rows=rows.filter(row=>row.status===filter);if(employee!=='all')rows=rows.filter(row=>(row.agent_username||'unassigned')===employee);if(selectedMonth)rows=rows.filter(row=>qualityAdminDate(row).slice(0,7)===selectedMonth);
   if($('qualityCallSummary'))$('qualityCallSummary').textContent=`${rows.length} call${rows.length===1?'':'s'}`;
   renderQualityAgentTiles();
-  const callDate=row=>String(row.call_date||row.created_at||'').slice(0,10)||'Unknown',dayLabel=value=>{const today=new Date(),yesterday=new Date(today);yesterday.setDate(today.getDate()-1);const key=date=>date.toISOString().slice(0,10);if(value===key(today))return'Today';if(value===key(yesterday))return'Yesterday';const date=new Date(`${value}T00:00:00`);return Number.isNaN(date.getTime())?value:date.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'})},card=row=>`<article class="quality-admin-call" data-quality-call="${esc(row.id)}"><input class="quality-call-check" data-quality-select type="checkbox" value="${esc(row.id)}"><div><strong>${esc(row.title||'Quality evaluation')}</strong><small>${esc(dayLabel(callDate(row)))}</small>${row.notes?`<small>Quality notes: ${esc(row.notes)}</small>`:''}${row.evaluated_by?`<small>✓ Evaluated by ${esc(row.evaluated_by)} · ${esc(formatDateTime(row.evaluated_at))}</small>`:''}</div><div class="quality-admin-score ${row.status==='evaluated'?'done':''}">${row.status==='evaluated'?`${esc(row.score)} / 100`:'Pending'}</div><div class="quality-admin-actions"><button class="quality-admin-delete" type="button" onclick="deleteQualityCall('${esc(row.id)}')">Delete</button></div></article>`;
+  const callDate=row=>String(row.call_date||row.created_at||'').slice(0,10)||'Unknown',dayLabel=value=>{const today=new Date(),yesterday=new Date(today);yesterday.setDate(today.getDate()-1);const key=date=>date.toISOString().slice(0,10);if(value===key(today))return'Today';if(value===key(yesterday))return'Yesterday';const date=new Date(`${value}T00:00:00`);return Number.isNaN(date.getTime())?value:date.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'})},card=row=>`<article class="quality-admin-call" data-quality-call="${esc(row.id)}"><input class="quality-call-check" data-quality-select type="checkbox" value="${esc(row.id)}"><div><strong>${esc(row.title||'Quality evaluation')}</strong><small>${esc(dayLabel(callDate(row)))}</small>${row.notes?`<small>Quality notes: ${esc(row.notes)}</small>`:''}${row.evaluated_by?`<small>✓ Evaluated by ${esc(row.evaluated_by)} · ${esc(formatDateTime(row.evaluated_at))}</small>`:''}</div><div class="quality-admin-score ${row.status==='evaluated'?'done':''}">${row.status==='evaluated'?`${esc(row.score)} / 100`:'Pending'}</div><div class="quality-admin-actions">${row.source_call_id?'<button type="button" data-admin-ucm-play onclick="playAdminQualityRecording(this)">▶ Play recording</button>':''}<button class="quality-admin-delete" type="button" onclick="deleteQualityCall('${esc(row.id)}')">Delete</button></div>${row.source_call_id?adminQualityRecordingMarkup():''}</article>`;
   const days=new Map();rows.forEach(row=>{const day=callDate(row);if(!days.has(day))days.set(day,[]);days.get(day).push(row)});holder.innerHTML=rows.length?[...days.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([day,dayRows],dayIndex)=>{const agents=new Map();dayRows.forEach(row=>{const key=row.agent_username||'unassigned';if(!agents.has(key))agents.set(key,[]);agents.get(key).push(row)});const done=dayRows.filter(row=>row.status==='evaluated').length;return `<section class="quality-admin-day"><button class="quality-admin-day-toggle" type="button" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden"><span>${esc(dayLabel(day))}</span><small>${dayRows.length} calls · ✓ ${done} evaluated</small></button><div class="quality-admin-day-body" ${dayIndex?'hidden':''}>${[...agents.values()].map(agentRows=>`<div class="quality-admin-agent"><div class="quality-admin-agent-head"><span>${esc(agentRows[0].agent_name||agentRows[0].agent_username||'Unassigned')}</span><span>${agentRows.length} calls</span></div>${agentRows.map(card).join('')}</div>`).join('')}</div></section>`}).join(''):'<div class="knowledge-empty">No calls found.</div>';
 }
 

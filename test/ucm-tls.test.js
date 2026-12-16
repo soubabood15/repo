@@ -17,7 +17,7 @@ test('pin validation fails closed and never exposes raw error text',()=>{
 });
 
 test('Windows probe resolves its default project path in the script body, not the parameter initializer',()=>{
-  for(const file of ['../connector/windows/Test-UcmConnection.ps1','../Newtel-UCM-Connector/connector/windows/Test-UcmConnection.ps1']){
+  for(const file of ['../connector/windows/Test-UcmConnection.ps1','../downloads/ucm/package-source/connector/windows/Test-UcmConnection.ps1']){
     const source=fs.readFileSync(new URL(file,import.meta.url),'utf8');
     assert.doesNotMatch(source.split('$ErrorActionPreference')[0],/\$PSScriptRoot/);
     assert.match(source,/if \(-not \$ProjectPath\)/);

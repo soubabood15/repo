@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync(new URL('../qa-quality-sync.js',import.meta.url),'utf8');
+const source=fs.readFileSync(new URL('../assets/js/qa-quality-sync.js',import.meta.url),'utf8');
 const ctx=vm.createContext({});vm.runInContext(source,ctx);
 const row=(id,score,extra={})=>({id,score,status:'evaluated',agent_username:'110',call_date:'2026-10-05',updated_at:'2026-10-05T10:00:00Z',...extra});
 test('daily QA uses saved evaluation averages, preserves zero and ignores pending/invalid/other agents',()=>{

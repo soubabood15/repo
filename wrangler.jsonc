@@ -4,6 +4,8 @@
   "main": "worker.js",
   "compatibility_date": "2026-09-18",
   "vars": { "UCM_ATTENDANCE_ONLY": "true" },
+  "durable_objects": { "bindings": [{ "name": "QUALITY_AUDIO", "class_name": "QualityAudioRelay" }] },
+  "migrations": [{ "tag": "quality-audio-v1", "new_sqlite_classes": ["QualityAudioRelay"] }],
   "triggers": {
     "crons": ["17 * * * *"]
   },

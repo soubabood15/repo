@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {verifyQueueRecheckin} from '../ucm-recheckin.js';
+import {verifyQueueRecheckin} from '../server/ucm-recheckin.js';
 
 const now=Date.parse('2026-10-10T16:00:00Z');
 function database(members,observed_at=new Date(now).toISOString()){

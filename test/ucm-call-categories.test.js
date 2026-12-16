@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cdrCallCategory,createDaySummary,validDaySummary} from '../connector/ucm-day-summary.mjs';
 import {flattenCdrPayload} from '../connector/ucm-cdr-format.mjs';
-import {dayReportsToKpi} from '../ucm-day-report.js';
+import {dayReportsToKpi} from '../assets/js/ucm-day-report.js';
 test('directions are separate; queue routing overlaps without inflating totals',()=>{
   const day='2026-10-10',summary=createDaySummary(day,{extensions:['116']});
   const rows=[{userfield:'Inbound',action_type:'QUEUE'},{userfield:'Outbound'},{userfield:'Internal'},{}].map((row,i)=>({...row,session:'call-'+i,AcctId:i+1,channel_ext:'116',start:day+' 10:00:00',billsec:20,disposition:'ANSWERED'}));

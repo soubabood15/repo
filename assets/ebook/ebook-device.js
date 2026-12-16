@@ -1,0 +1,1 @@
+if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)document.body.classList.add("lite-mode");

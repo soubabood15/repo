@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {aggregateQueueDay,ammanDateKey,normalizeCdr,normalizeQueueEvent} from "../ucm-core.js";
+import {aggregateQueueDay,ammanDateKey,normalizeCdr,normalizeQueueEvent} from "../server/ucm-core.js";
 test('different detailed legs in one UCM session never overwrite each other',()=>{
   const base={session:'shared-fixture',cdr:'shared-fixture',start:'2026-10-09 08:00:00',end:'2026-10-09 08:02:00'};
   assert.notEqual(normalizeCdr({...base,AcctId:'1'}).external_id,normalizeCdr({...base,AcctId:'2'}).external_id);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync(new URL('../quality-admin-tools.js',import.meta.url),'utf8');
+const source=fs.readFileSync(new URL('../assets/js/quality-admin-tools.js',import.meta.url),'utf8');
 function setup(answer='DELETE 2026-09',fail=false){
   const nodes={qualityDeleteMonth:{value:'2026-09'},qualityDeleteMonthBtn:{},qualityCallMsg:{},qualityBrowseMonth:{value:'2026-09'},qualityCallEmployeeFilter:{value:'all'},qualityEmployeeAverages:{querySelectorAll:()=>[]}};
   const writes=[],removed=[],messages=[],queries=[];

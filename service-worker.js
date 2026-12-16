@@ -1,10 +1,10 @@
-const CACHE_NAME = "newtel-ebook-v228";
-const META_CACHE_NAME = "newtel-ebook-meta-v228";
+const CACHE_NAME = "newtel-ebook-v233";
+const META_CACHE_NAME = "newtel-ebook-meta-v233";
 const SHELL_TTL = 24 * 60 * 60 * 1000;
 
 // Only the entry shell is preloaded. Every other project is cached lazily
 // after the user opens it, so unused applications are never downloaded.
-const CORE_FILES = ["./","ebook.html","manifest.json","icon-192.png","icon-512.png","session-idle.js"];
+const CORE_FILES = ["./","ebook.html","manifest.json","icon-192.png","icon-512.png","assets/js/session-idle.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(

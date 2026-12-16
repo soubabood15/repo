@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
-const source=fs.readFileSync(new URL('../quality-cache.js',import.meta.url),'utf8');
+const source=fs.readFileSync(new URL('../assets/js/quality-cache.js',import.meta.url),'utf8');
 function setup(storage=new Map()){
   let time=100000,requests=0,months={};
   const ctx=vm.createContext({Date:{now:()=>time},localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},fetch:async()=>{requests++;return {ok:true,json:async()=>({months})}}});

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const page=fs.readFileSync(new URL('../ebook.html',import.meta.url),'utf8');
+const page=fs.readFileSync(new URL('../assets/ebook/ebook.js',import.meta.url),'utf8');
 const source=page.slice(page.indexOf('async function loadMySwapRequests(){'),page.indexOf('async function updateSwapPreview(){'));
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
