@@ -46,3 +46,75 @@ body[data-theme="dark"] #ebookTasks .task-workspace {
 @media (max-width: 760px) {
   #ebookTasks.task-home { order: 3; }
 }
+
+#ebookTasks .task-workspace {
+  --task-surface: #fff;
+  --task-soft: #f5f8fc;
+  --task-line: #dbe6ef;
+  --task-muted: #526980;
+  padding: clamp(14px, 2.5vw, 24px);
+  border-color: var(--task-line);
+  border-radius: 18px;
+  box-shadow: 0 7px 24px #1730490a;
+}
+body[data-theme="dark"] #ebookTasks .task-workspace {
+  --task-surface: #102739;
+  --task-soft: #163145;
+  --task-line: #315068;
+  --task-muted: #afc3d5;
+}
+#ebookTasks .task-title { margin-bottom: 16px; font-size: clamp(19px, 2vw, 24px); }
+#ebookTasks [data-kind="completed"] { --task-accent: #087452; --task-tint: #def6e9; }
+#ebookTasks [data-kind="handover"] { --task-accent: #1855a0; --task-tint: #e2efff; }
+#ebookTasks .handover-composer form {
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--task-line);
+  border-radius: 14px;
+  background: var(--task-soft);
+}
+.handover-label { display: flex; align-items: center; gap: 8px; font-weight: 750; }
+.handover-label > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 27px;
+  height: 27px;
+  border-radius: 8px;
+  color: var(--task-accent);
+  background: var(--task-tint);
+}
+#ebookTasks .handover-composer textarea {
+  margin-top: 4px;
+  padding: 10px 11px;
+  border-color: var(--task-line);
+  border-radius: 9px;
+  color: inherit;
+  background: var(--task-surface);
+}
+#ebookTasks .handover-composer button {
+  border: 0;
+  border-radius: 9px;
+  background: var(--task-accent);
+  color: #fff;
+  font-weight: 700;
+}
+#ebookTasks :is(button, textarea):focus-visible {
+  outline: 2px solid #4399e8;
+  outline-offset: 2px;
+}
+#ebookTasks .handover-entries { min-width: 0; }
+#ebookTasks .handover-entries h3 { margin: 6px 0 8px; font-size: 14px; }
+#ebookTasks [data-list] > .task-columns { margin-block: 14px; }
+#ebookTasks article {
+  margin-block: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--task-line);
+  border-radius: 10px;
+  background: var(--task-surface);
+}
+.task-entry-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.task-entry-meta strong { font-size: 13px; }
+#ebookTasks :is(.task-entry-meta small, .task-empty) { color: var(--task-muted); }
+#ebookTasks .task-empty { margin: 0; padding: 9px 0; font-size: 12px; }
+#ebookTasks [data-list] > h2 { font-size: 17px; }
+#ebookTasks [data-status]:not(:empty) { margin-top: 10px; font-size: 13px; }

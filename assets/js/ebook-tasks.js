@@ -29,14 +29,14 @@
     notice?.querySelector('button:last-child')?.addEventListener('click', () => { notice.hidden = true; });
     root.innerHTML = `<div class="task-workspace">
       <button type="button" data-switch hidden>Leader Tasks</button>
-      <h2>${parentView === 'leader' ? 'Leader Tasks' : 'EJARJAR TASKS'}</h2>
+      <h2 class="task-title">${parentView === 'leader' ? 'Leader Tasks' : 'EJARJAR TASKS'}</h2>
       ${employee ? `<div class="task-columns handover-composer" data-handover>
         <form data-kind="completed">
-          <label>What I completed<textarea name="body" maxlength="2000" required placeholder="Example: Completed order #1234."></textarea></label>
+          <label><span class="handover-label"><span aria-hidden="true">✓</span> What I completed</span><textarea name="body" maxlength="2000" required placeholder="Example: Completed order #1234."></textarea></label>
           <button type="submit">Post completed work</button>
         </form>
         <form data-kind="handover">
-          <label>What the next shift needs to do<textarea name="body" maxlength="2000" required placeholder="Example: Finish invoice #5678."></textarea></label>
+          <label><span class="handover-label"><span aria-hidden="true">→</span> What the next shift needs to do</span><textarea name="body" maxlength="2000" required placeholder="Example: Finish invoice #5678."></textarea></label>
           <button type="submit">Post next shift request</button>
         </form>
       </div>` : ''}
@@ -81,7 +81,7 @@
       const canManage = (data.admin || task.author_id === data.user) && (assigned ? view === 'leader' : task.created_at > data.cutoff);
       const label = assigned && view === 'leader' ? task.assignee_name || task.assignee_id : task.author_name;
       const progress = assigned ? (task.kind === 'calls' ? `${task.progress} / ${task.target} calls` : task.progress ? 'Done' : 'Pending') : '';
-      return `<article data-id="${escape(task.id)}"><small>${escape(label)} · ${escape(new Date(task.created_at).toLocaleString())}</small>
+      return `<article data-id="${escape(task.id)}"><div class="task-entry-meta"><strong>${escape(label)}</strong><small>${escape(new Date(task.created_at).toLocaleString())}</small></div>
         <p>${escape(task.body)}</p>
         ${assigned ? `<strong>${progress}</strong>` : ''}
         ${assigned && view === 'employee' ? `<div class="task-fields">
@@ -92,7 +92,7 @@
     }
     function render() {
       const assigned = (data.assigned || []).map(task => card(task,true)).join('') || '<p>No daily assignments.</p>';
-      const section = (title, kind) => `<div><h3>${title}</h3>${data.board.filter(task => task.kind === kind).map(task => card(task,false)).join('') || '<p>No entries yet.</p>'}</div>`;
+      const section = (title, kind) => `<div class="handover-entries" data-kind="${kind}"><h3>${title}</h3>${data.board.filter(task => task.kind === kind).map(task => card(task,false)).join('') || '<p class="task-empty">No entries yet.</p>'}</div>`;
       const html = view === 'leader' ? assigned : `<div class="task-columns">${section('Completed work','completed')}${section('Next shift requests','handover')}</div>${employee ? '<h2>Daily assignments</h2>'+assigned : ''}`;
       if (html !== signature && !list.contains(document.activeElement)) {
         if (list.innerHTML !== html) list.innerHTML = html;
