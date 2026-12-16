@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import {manualKpiFields} from './server/monthly-kpi.js';
 import {createEbookTasksHandler} from './server/ebook-tasks.js';
 import {salesHubRoute} from './server/sales-hub.js';
@@ -7,9 +6,6 @@ import {createQualityAudioHandler} from './server/quality-audio.js';
 import {cleanupQualityCalls} from './server/quality-ucm-jobs.js';
 import {createQualityUcmHandler} from './server/quality-ucm.js';
 import {createQualityChatHandler} from './server/quality-chat-evaluations.js';
-=======
-import {createPadelHandler} from './icon7-padel-service.js';
->>>>>>> 460314cb3a009141899404c0220b8e0e7252d944
 import bcrypt from "bcryptjs";
 import {aggregateQueueDay,ammanDateKey,normalizeCdr,normalizeQueueEvent} from "./server/ucm-core.js";
 import {createHrHandler,cleanupHrFiles} from './server/hr-service.js';
@@ -656,11 +652,7 @@ export default {
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request.headers.get("Origin") || "*") });
     try {
-<<<<<<< HEAD
       if (url.pathname.startsWith("/functions/v1/sales-hub/")) return await salesHubRoute(request,env,url,currentAccount,cors);
-=======
-      if (url.pathname.startsWith('/functions/v1/icon7-padel/')||url.pathname.startsWith('/integrations/icon7-padel/'))return new Response(JSON.stringify({message:'تم إلغاء نظام حجز الباديل.'}),{status:410,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'}});
->>>>>>> 460314cb3a009141899404c0220b8e0e7252d944
       if (url.pathname.startsWith("/auth/v1/")) return authRoute(request,env,url);
       if (/^\/(?:rest|storage|functions|integrations)\//.test(url.pathname)){
         const restricted=await salesClientRestriction(request,env,url);

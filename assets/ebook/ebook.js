@@ -393,7 +393,11 @@ function switchPortalPage(section="home",animate=true){
   const activate=()=>{
     document.body.classList.remove("portal-page-leaving");
     document.body.classList.add("portal-pages-ready");
-    document.querySelectorAll("[data-portal-view]").forEach(view=>view.classList.toggle("portal-view-active",view.dataset.portalView===section));
+    document.querySelectorAll("[data-portal-view]").forEach(view=>{
+      const handoverOnHome=view.id==="ebookTasks"&&section==="home";
+      view.classList.toggle("portal-view-active",view.dataset.portalView===section||handoverOnHome);
+      if(view.id==="ebookTasks")view.classList.toggle("task-home",handoverOnHome);
+    });
     setPortalNavActive(section);currentPortalPage=section;
     if(title)title.textContent=labels[section][0];if(copy)copy.textContent=labels[section][1];heading?.classList.remove("page-changing");
     if(section==="schedule"&&shiftBox?.hidden)openShiftBox();

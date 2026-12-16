@@ -8,11 +8,7 @@ export function createQualityCalls(day,extensions){
   const extension=cdrEmployeeExtensions(raw,extensions)[0];if(!extension)continue;
   const session=String(raw.session||raw.call_id||raw.cdr||raw.uniqueid||''),leg=raw.AcctId||raw.acctid||raw.uniqueid;if(!session)continue;
   const external=leg?JSON.stringify([session,String(leg)]):session;
-<<<<<<< HEAD
   calls.set(external,{external_id:external,session_id:session,agent_extension:extension,queue_name:String(raw.queue||raw.queue_name||raw.queue_route||raw.service||'').slice(0,100),call_name:String(raw.recordfiles||raw.record_files||raw.src_name||raw.caller_name||raw.dst_name||raw.callee_name||'').split(/[,@]/)[0].split('/').at(-1).replace(/[\x00-\x1f]/g,'').slice(0,300),started_at:started,answered_at:time(raw.answer||raw.answer_time),ended_at:time(raw.end||raw.end_time)||new Date(Date.parse(started)+talk*1000).toISOString(),talk_seconds:talk,wait_seconds:seconds(raw.wait_seconds??raw.wait)});
-=======
-  calls.set(external,{external_id:external,session_id:session,agent_extension:extension,queue_name:String(raw.queue||raw.queue_name||raw.service||'').slice(0,100),started_at:started,answered_at:time(raw.answer||raw.answer_time),ended_at:time(raw.end||raw.end_time)||new Date(Date.parse(started)+talk*1000).toISOString(),talk_seconds:talk,wait_seconds:seconds(raw.wait_seconds??raw.wait)});
->>>>>>> 460314cb3a009141899404c0220b8e0e7252d944
   if(calls.size>5000)throw Error('QUALITY_CALL_LIMIT');
  }},finish:()=>[...calls.values()]};
 }

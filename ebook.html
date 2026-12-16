@@ -23,7 +23,7 @@
 <script src="assets/ebook/ebook-mobile.js?v=1" defer></script>
 <script src="assets/js/knowledge-updates.js?v=1" defer></script>
 <link rel="stylesheet" href="assets/ebook/ebook-login.css?v=1">
-<link rel="stylesheet" href="assets/css/ebook-tasks.css?v=1">
+<link rel="stylesheet" href="assets/css/ebook-tasks.css?v=2">
 </head>
 <body class="figma-theme">
 <script src="assets/ebook/ebook-device.js?v=1"></script>
@@ -84,6 +84,7 @@
 <header class="portal-dashboard-heading">
   <div><h1>Your workspace</h1><p>Everything you need for today, in one place.</p></div>
 </header>
+<section id="ebookTasks" data-portal-view="tasks" data-task-view="employee"></section>
 <section id="employeeHrCard" class="portal-view-active" data-portal-view="home" aria-label="My attendance"></section>
 
 <nav class="portal-section-nav" id="portalSectionNav" aria-label="Employee portal sections">
@@ -92,7 +93,7 @@
   <button class="portal-nav-button" type="button" data-portal-section="knowledge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Knowledge</span></button>
   <button class="portal-nav-button" type="button" data-portal-section="schedule"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/></svg><span>Schedule</span></button>
   <button class="portal-nav-button" type="button" data-portal-section="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg><span>KPI</span></button>
-  <button class="portal-nav-button" type="button" data-portal-section="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 2 2 5-5"/></svg><span>Tasks</span></button>
+  <button class="portal-nav-button" type="button" data-portal-section="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 12 2 2 5-5"/></svg><span>EJARJAR Tasks</span></button>
   <button class="portal-nav-button" type="button" data-portal-section="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>Profile</span></button>
 </nav>
 
@@ -198,7 +199,6 @@
   <div class="swap-history-title">Your swap requests <span>HISTORY</span></div>
   <div class="swap-list" id="swapList"></div>
 </section>
-<section id="ebookTasks" data-portal-view="tasks" data-task-view="employee"></section>
 <div id="ebookTaskNotice" role="status" hidden></div>
 <section class="projects" id="projectsGrid" data-portal-view="knowledge"></section>
 <section class="portal-profile-section" id="profileSection" data-portal-view="profile" aria-labelledby="profileSectionTitle">
@@ -215,8 +215,8 @@
 <script src="assets/js/login-guard.js?v=1" defer></script>
 <script src="assets/js/accounting-auth.js?v=newtel-publish-20261121"></script>
 <script src="assets/js/accounting-portal.js?v=newtel-publish-20261121"></script>
-<script src="assets/ebook/ebook.js?v=4"></script>
-<script src="assets/js/ebook-tasks.js?v=1" defer></script>
+<script src="assets/ebook/ebook.js?v=5"></script>
+<script src="assets/js/ebook-tasks.js?v=2" defer></script>
 <script src="assets/ebook/ebook-tracking.js?v=1"></script>
 <script src="assets/js/tracking.js?v=28" defer></script>
 <script src="assets/ebook/ebook-knowledge-refresh.js?v=1"></script>

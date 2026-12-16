@@ -29,7 +29,17 @@
     notice?.querySelector('button:last-child')?.addEventListener('click', () => { notice.hidden = true; });
     root.innerHTML = `<div class="task-workspace">
       <button type="button" data-switch hidden>Leader Tasks</button>
-      <h2></h2>
+      <h2>${parentView === 'leader' ? 'Leader Tasks' : 'EJARJAR TASKS'}</h2>
+      ${employee ? `<div class="task-columns handover-composer" data-handover>
+        <form data-kind="completed">
+          <label>What I completed<textarea name="body" maxlength="2000" required placeholder="Example: Completed order #1234."></textarea></label>
+          <button type="submit">Post completed work</button>
+        </form>
+        <form data-kind="handover">
+          <label>What the next shift needs to do<textarea name="body" maxlength="2000" required placeholder="Example: Finish invoice #5678."></textarea></label>
+          <button type="submit">Post next shift request</button>
+        </form>
+      </div>` : ''}
       <label data-day hidden>Assignment date<input type="date"></label>
       <form data-create hidden>
         <label>Type<select name="kind"></select></label>
@@ -48,12 +58,13 @@
     </div>`;
     const find = selector => root.querySelector(selector);
     const create = find('[data-create]'), edit = find('[data-edit]'), list = find('[data-list]'), status = find('[data-status]');
-    const modeButton = find('[data-switch]'), dayField = find('[data-day] input');
+    const modeButton = find('[data-switch]'), dayField = find('[data-day] input'), handover = find('[data-handover]');
     let reviewDay = '';
     let view = parentView, data, signature, busy = false, refreshing = false, previousTasks, lastError;
     function configure() {
       root.querySelector('h2').textContent = view === 'leader' ? 'Leader Tasks' : 'EJARJAR TASKS';
-      create.hidden = false;
+      create.hidden = employee && view === 'employee';
+      if (handover) handover.hidden = view !== 'employee';
       find('[data-day]').hidden = view !== 'leader';
       edit.hidden = true;
       list.replaceChildren();
@@ -174,6 +185,12 @@
       input.target = Number(input.target);
       void mutate('POST',input,undefined,() => { create.elements.body.value = ''; });
     };
+    handover?.querySelectorAll('form').forEach(form => {
+      form.onsubmit = event => {
+        event.preventDefault();
+        void mutate('POST',{kind:form.dataset.kind,body:form.elements.body.value},undefined,() => form.reset());
+      };
+    });
     edit.onsubmit = event => {
       event.preventDefault();
       void mutate('PATCH',{body:edit.elements.body.value,target:Number(edit.elements.target.value)},edit.dataset.id,() => { edit.hidden = true; });
@@ -207,7 +224,10 @@
       void mutate('PATCH',{progress},task.id);
     });
     list.addEventListener('focusout', () => setTimeout(() => { if (data && !busy) render(); },0));
-    new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(() => {
+      if (employee && root.classList.contains('task-home') && view === 'leader') modeButton.click();
+      else void refresh();
+    }).observe(root,{attributes:true,attributeFilter:['class']});
     setInterval(refresh,4000);
     document.addEventListener('visibilitychange',refresh);
     void refresh();

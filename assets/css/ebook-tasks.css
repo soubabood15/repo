@@ -13,3 +13,36 @@
 .task-workspace [hidden], #ebookTaskNotice[hidden] { display: none !important; }
 #ebookTaskNotice { position: fixed; z-index: 1000; inset: auto 12px 18px auto; max-width: calc(100vw - 24px); padding: 12px; border-radius: 10px; background: #13356b; color: white; }
 #ebookTaskNotice button { margin-inline-start: 8px; }
+
+body:not(.ebook-authenticated) #ebookTasks { display: none !important; }
+#ebookTasks .task-workspace {
+  background: var(--portal-card, #fff);
+  color: var(--portal-text, #173049);
+}
+body[data-theme="dark"] #ebookTasks .task-workspace {
+  background: #102739;
+  color: #e3eef7;
+}
+#ebookTasks .handover-composer form {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #8795a44d;
+  border-radius: 10px;
+}
+#ebookTasks .handover-composer textarea {
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  font: inherit;
+}
+#ebookTasks .handover-composer button { justify-self: start; min-height: 40px; }
+#ebookTasks.task-home [data-switch] { display: none; }
+@media (min-width: 761px) {
+  .figma-theme .content:has(#ebookTasks.task-home) #employeeHrCard { grid-row: 4 !important; }
+  .figma-theme .content:has(#ebookTasks.task-home) #homeSection { grid-row: 5 !important; }
+}
+@media (max-width: 760px) {
+  #ebookTasks.task-home { order: 3; }
+}
