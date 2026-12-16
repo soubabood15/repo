@@ -118,3 +118,30 @@ body[data-theme="dark"] #ebookTasks .task-workspace {
 #ebookTasks .task-empty { margin: 0; padding: 9px 0; font-size: 12px; }
 #ebookTasks [data-list] > h2 { font-size: 17px; }
 #ebookTasks [data-status]:not(:empty) { margin-top: 10px; font-size: 13px; }
+
+#ebookTasks .handover-card {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--task-line);
+  border-top: 3px solid var(--task-accent);
+  border-radius: 14px;
+  background: var(--task-soft);
+}
+#ebookTasks .handover-card .handover-label { margin: 0 0 12px; font-size: 16px; }
+#ebookTasks .handover-card form {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#ebookTasks .handover-card textarea { min-height: 88px; margin: 0; }
+#ebookTasks .handover-history {
+  margin-top: 14px;
+  padding-top: 5px;
+  border-top: 1px solid var(--task-line);
+}
+#ebookTasks .handover-history article:last-child { margin-bottom: 0; }
+@media (max-width: 640px) {
+  #ebookTasks .handover-composer { grid-template-columns: minmax(0, 1fr); }
+  #ebookTasks .handover-card button[type="submit"] { justify-self: stretch; }
+}

@@ -34,14 +34,22 @@
       <button type="button" data-switch hidden>Leader Tasks</button>
       <h2 class="task-title">${parentView === 'leader' ? 'Leader Tasks' : 'EJARJAR TASKS'}</h2>
       ${employee ? `<div class="task-columns handover-composer" data-handover>
-        <form data-kind="completed">
-          <label><span class="handover-label"><span aria-hidden="true">✓</span> What I completed</span><textarea name="body" maxlength="2000" required placeholder="Example: Completed order #1234."></textarea></label>
-          <button type="submit">Post completed work</button>
-        </form>
-        <form data-kind="handover">
-          <label><span class="handover-label"><span aria-hidden="true">→</span> What the next shift needs to do</span><textarea name="body" maxlength="2000" required placeholder="Example: Finish invoice #5678."></textarea></label>
-          <button type="submit">Post next shift request</button>
-        </form>
+        <section class="handover-card" data-kind="completed">
+          <h3 class="handover-label"><span aria-hidden="true">✓</span> Completed work</h3>
+          <form data-kind="completed">
+            <textarea name="body" maxlength="2000" required aria-label="What I completed" placeholder="What did you finish? Example: Completed order #1234."></textarea>
+            <button type="submit">Post completed work</button>
+          </form>
+          <div class="handover-history" data-history="completed"></div>
+        </section>
+        <section class="handover-card" data-kind="handover">
+          <h3 class="handover-label"><span aria-hidden="true">→</span> Next shift</h3>
+          <form data-kind="handover">
+            <textarea name="body" maxlength="2000" required aria-label="What the next shift needs to do" placeholder="What needs to happen next? Example: Finish invoice #5678."></textarea>
+            <button type="submit">Post next shift request</button>
+          </form>
+          <div class="handover-history" data-history="handover"></div>
+        </section>
       </div>` : ''}
       <label data-day hidden>Assignment date<input type="date"></label>
       <form data-create hidden>
@@ -62,8 +70,10 @@
     const find = selector => root.querySelector(selector);
     const create = find('[data-create]'), edit = find('[data-edit]'), list = find('[data-list]'), status = find('[data-status]');
     const modeButton = find('[data-switch]'), dayField = find('[data-day] input'), handover = find('[data-handover]');
+    const histories = [...root.querySelectorAll('[data-history]')];
+    const rendered = new WeakMap();
     let reviewDay = '';
-    let view = parentView, data, signature, busy = false, refreshing = false, previousTasks, lastError;
+    let view = parentView, data, busy = false, refreshing = false, previousTasks, lastError;
     function configure() {
       root.querySelector('h2').textContent = view === 'leader' ? 'Leader Tasks' : 'EJARJAR TASKS';
       create.hidden = employee && view === 'employee';
@@ -71,7 +81,7 @@
       find('[data-day]').hidden = view !== 'leader';
       edit.hidden = true;
       list.replaceChildren();
-      signature = '';
+      rendered.delete(list);
       create.elements.kind.innerHTML = view === 'leader'
         ? '<option value="checklist">Checklist</option><option value="calls">Call target</option>'
         : '<option value="completed">Completed work</option><option value="handover">Next shift requests</option>';
@@ -93,14 +103,20 @@
         ${canManage ? '<button type="button" data-action="edit">Edit</button> <button type="button" data-action="delete">Delete</button>' : ''}
       </article>`;
     }
+    function updateList(container,html) {
+      if (rendered.get(container) === html || container.contains(document.activeElement)) return;
+      container.innerHTML = html;
+      rendered.set(container,html);
+    }
     function render() {
       const assigned = (data.assigned || []).map(task => card(task,true)).join('') || '<p>No daily assignments.</p>';
-      const section = (title, kind) => `<div class="handover-entries" data-kind="${kind}"><h3>${title}</h3>${data.board.filter(task => task.kind === kind).map(task => card(task,false)).join('') || '<p class="task-empty">No entries yet.</p>'}</div>`;
-      const html = view === 'leader' ? assigned : `<div class="task-columns">${section('Completed work','completed')}${section('Next shift requests','handover')}</div>${employee ? '<h2>Daily assignments</h2>'+assigned : ''}`;
-      if (html !== signature && !list.contains(document.activeElement)) {
-        if (list.innerHTML !== html) list.innerHTML = html;
-        signature = html;
-      }
+      const entries = kind => data.board.filter(task => task.kind === kind).map(task => card(task,false)).join('') || '<p class="task-empty">No entries yet.</p>';
+      const section = (title, kind) => `<div class="handover-entries" data-kind="${kind}"><h3>${title}</h3>${entries(kind)}</div>`;
+      if (view === 'employee') histories.forEach(history => updateList(history,entries(history.dataset.history)));
+      const html = view === 'leader' ? assigned : employee
+        ? '<h2>Daily assignments</h2>'+assigned
+        : `<div class="task-columns">${section('Completed work','completed')}${section('Next shift requests','handover')}</div>`;
+      updateList(list,html);
       if (data.people) {
         dayField.max = data.today;
         dayField.value = data.day;
@@ -122,9 +138,11 @@
           data = undefined;
           create.hidden = edit.hidden = notice.hidden = true;
           create.elements.kind.replaceChildren();
-          list.replaceChildren();
           status.textContent = '';
-          signature = '';
+          [list,...histories].forEach(container => {
+            container.replaceChildren();
+            rendered.delete(container);
+          });
         }
         return;
       }
@@ -160,7 +178,7 @@
     }
     async function mutate(method, body, id, after) {
       if (busy) return;
-      if (list.contains(document.activeElement)) document.activeElement.blur();
+      if ([list,...histories].some(container => container.contains(document.activeElement))) document.activeElement.blur();
       busy = true;
       status.textContent = '';
       try {
@@ -199,7 +217,7 @@
       void mutate('PATCH',{body:edit.elements.body.value,target:Number(edit.elements.target.value)},edit.dataset.id,() => { edit.hidden = true; });
     };
     find('[data-cancel]').onclick = () => { edit.hidden = true; };
-    list.addEventListener('click', event => {
+    root.addEventListener('click', event => {
       const action = event.target.dataset.action;
       if (!action || action === 'done') return;
       const row = event.target.closest('[data-id]');
@@ -226,7 +244,7 @@
       event.target.checked = task.progress === task.target;
       void mutate('PATCH',{progress},task.id);
     });
-    list.addEventListener('focusout', () => setTimeout(() => { if (data && !busy) render(); },0));
+    root.addEventListener('focusout', () => setTimeout(() => { if (data && !busy) render(); },0));
     new MutationObserver(() => {
       if (employee && root.classList.contains('task-home') && view === 'leader') modeButton.click();
       else void refresh();
