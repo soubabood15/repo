@@ -1,5 +1,5 @@
 import {manualKpiFields} from './server/monthly-kpi.js';
-import {createEbookTasksHandler} from './server/ebook-tasks.js';
+import {cleanupExpiredHandover,createEbookTasksHandler} from './server/ebook-tasks.js';
 import {salesHubRoute} from './server/sales-hub.js';
 export {QualityAudioRelay} from './server/quality-audio-relay.js';
 import {createQualityAudioHandler} from './server/quality-audio.js';
@@ -635,11 +635,6 @@ const ucmDays=createUcmDayHandler({json,authenticate:async(request,env)=>{
   const profile=await env.trainer_kb.prepare('SELECT username,full_name,role FROM trainer_users WHERE auth_user_id=? AND active=1').bind(auth.account.id).first();
   return profile?{profile}:null;
 }});
-const padelRoute=createPadelHandler({json,authenticate:async(request,env)=>{
-  const auth=await currentAccount(request,env);if(!auth)return null;
-  const profile=await env.trainer_kb.prepare('SELECT username,full_name,role FROM trainer_users WHERE auth_user_id=? AND active=1').bind(auth.account.id).first();
-  return profile?{profile}:null;
-}});
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -713,6 +708,9 @@ export default {
       if (url.pathname === "/health") return json({ ok: true, database: "trainer-kb", auth:"cloudflare", storage:"r2" });
       return json({ message: "Not found" }, 404);
     } catch (error) {
+      if(url.pathname==='/functions/v1/ebook-tasks' && /no such table: (?:main\.)?ebook_tasks/i.test(String(error?.message||error))){
+        return json({message:'EJARJAR Tasks requires database migration 0029_ebook_tasks.'},503,{},request.headers.get('Origin')||'*');
+      }
       if(/(?:D1|database).*(?:quota|limit|rows written|temporarily blocked)|D1_ERROR.*(?:exceeded|too many)/i.test(String(error?.message||error))){const retry=Math.max(60,Math.ceil((Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),new Date().getUTCDate()+1)-Date.now())/1000));return json({message:'Database daily write limit reached. Queued data will retry after the limit resets.'},429,{'Retry-After':String(retry)},request.headers.get('Origin')||'*');}
       return json({ message: error?.message || "Cloudflare database error" }, 400, {}, request.headers.get("Origin") || "*");
     }
@@ -721,5 +719,6 @@ export default {
     ctx.waitUntil(Promise.all([cleanupDayPreviews(env.trainer_kb_files),cleanupQualityCalls(env.trainer_kb_files)]));
     ctx.waitUntil(cleanupExpiredLiveData(env, true));
     ctx.waitUntil(cleanupHrFiles(env));
+    ctx.waitUntil(cleanupExpiredHandover(env.trainer_kb));
   }
 };

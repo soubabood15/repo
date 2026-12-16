@@ -12,6 +12,9 @@
     if (day) url.searchParams.set('day',day);
     const response = await fetch(url,{method,cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data = await response.json();
+    if (response.status === 404 && data.message === 'Not found') {
+      throw Error('EJARJAR Tasks is unavailable. The backend needs the Tasks update.');
+    }
     if (!response.ok) throw Error(data.message || 'Task request failed.');
     return data;
   }

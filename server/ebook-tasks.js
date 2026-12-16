@@ -1,3 +1,11 @@
+const DAY_MS = 86400000;
+const HANDOVER_KINDS = "kind IN ('completed','handover')";
+
+export function cleanupExpiredHandover(db, now = Date.now()) {
+  return db.prepare(`DELETE FROM ebook_tasks WHERE ${HANDOVER_KINDS} AND created_at<=?`)
+    .bind(now - 2 * DAY_MS).run();
+}
+
 export function createEbookTasksHandler({json, currentAccount, ammanDateKey}) {
   return async (request, env, url) => {
     const send = (data, status = 200) => json(data, status, {'Cache-Control':'private, no-store'}, request.headers.get('Origin') || '*');
@@ -8,14 +16,15 @@ export function createEbookTasksHandler({json, currentAccount, ammanDateKey}) {
     const role = profile?.role?.toLowerCase();
     if (!['admin','trainer','agent','quality'].includes(role)) return send({message:'Employee access required.'}, 403);
     const user = auth.account.id, admin = role === 'admin', leader = admin || role === 'trainer';
-    const today = ammanDateKey(), now = Date.now(), cutoff = now - 86400000;
+    const today = ammanDateKey(), now = Date.now(), cutoff = now - DAY_MS;
+    const expiresBefore = now - 2 * DAY_MS;
     const method = request.method;
 
     if (method === 'GET') {
       const view = url.searchParams.get('view');
       if ((view === 'leader' && !leader) || (view === 'admin' && !admin)) return send({message:'Access denied.'}, 403);
       if (view === 'admin') {
-        const handover = await db.prepare("SELECT * FROM ebook_tasks WHERE kind IN ('completed','handover') ORDER BY created_at DESC LIMIT 200").all();
+        const handover = await db.prepare(`SELECT * FROM ebook_tasks WHERE ${HANDOVER_KINDS} AND created_at>? ORDER BY created_at DESC LIMIT 200`).bind(expiresBefore).all();
         return send({board:handover.results, user, admin, leader, cutoff});
       }
       if (view === 'leader') {
@@ -32,7 +41,7 @@ export function createEbookTasksHandler({json, currentAccount, ammanDateKey}) {
         return send({assigned:tasks.results,user,admin,leader});
       }
       const [board, tasks] = await Promise.all([
-        db.prepare("SELECT * FROM ebook_tasks WHERE kind IN ('completed','handover') ORDER BY created_at DESC LIMIT 100").all(),
+        db.prepare(`SELECT * FROM ebook_tasks WHERE ${HANDOVER_KINDS} AND created_at>? ORDER BY created_at DESC LIMIT 100`).bind(expiresBefore).all(),
         db.prepare('SELECT * FROM ebook_tasks WHERE task_day=? AND assignee_id=? ORDER BY created_at DESC').bind(today, user).all()
       ]);
       return send({board:board.results, assigned:tasks.results, user, admin, leader, cutoff});
