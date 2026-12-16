@@ -12,13 +12,21 @@ export function recordingFiles(value){
  const list=Array.isArray(value)?value:String(value||'').split(/[,@]/);
  return [...new Set(list.map(v=>String(v).trim()).filter(Boolean))].map(path=>{
   if(path.length>500||path.startsWith('/')||path.includes('\\')||path.split('/').some(part=>!part||part==='.'||part==='..'||!/^[a-zA-Z0-9_.@() -]+$/.test(part)))throw fail('RECORDING_FORMAT_UNSUPPORTED');
+<<<<<<< HEAD
   const parts=path.split('/'),filedir=['monitor','queue','emergencymeetme','sca'].includes(parts[0])?parts.shift():(/^q\d+-/i.test(parts.at(-1))?'queue':'monitor');
+=======
+  const parts=path.split('/'),filedir=['monitor','queue','emergencymeetme','sca'].includes(parts[0])?parts.shift():'monitor';
+>>>>>>> 460314cb3a009141899404c0220b8e0e7252d944
   if(/\.venc$/i.test(parts.at(-1)))throw fail('RECORDING_ENCRYPTED');
   if(!/\.wav$/i.test(parts.at(-1)))throw fail('RECORDING_FORMAT_UNSUPPORTED');
   return {filedir,filename:parts.join('/')};
  });
 }
+<<<<<<< HEAD
 export async function resolveRecording(client,call,segment=0,{fresh=false}={}){
+=======
+export async function resolveRecording(client,call,segment=0){
+>>>>>>> 460314cb3a009141899404c0220b8e0e7252d944
  if(!call||typeof call.id!=='string'||!/^\d{2,10}$/.test(call.extension)||!Number.isFinite(Date.parse(call.start))||!Number.isFinite(Date.parse(call.end))||Date.parse(call.end)<Date.parse(call.start)||Date.parse(call.end)-Date.parse(call.start)>86400000)throw fail('CALL_NOT_FOUND');
  const from=local(new Date(Date.parse(call.start)-60000).toISOString()),to=local(new Date(Date.parse(call.start)+60000).toISOString());
  let raw;
@@ -29,7 +37,11 @@ export async function resolveRecording(client,call,segment=0,{fresh=false}={}){
  }
  if(!raw)throw fail('CALL_NOT_FOUND');
  let files=raw.recordfiles||raw.record_files;
+<<<<<<< HEAD
  if(!files||fresh){const id=raw.AcctId||raw.acctid;if(!id)throw fail('RECORDING_NOT_FOUND');let result=await client.authenticatedApi({action:'getRecordInfosByCall',id:String(id)});if(Number(result.status)===-6){client.cookie='';await client.login();result=await client.authenticatedApi({action:'getRecordInfosByCall',id:String(id)})}if(Number(result.status)!==0)throw Object.assign(fail('RECORDING_API_ERROR'),{apiStatus:Number(result.status)});files=result.response?.recordfiles}
+=======
+ if(!files){const id=raw.AcctId||raw.acctid;if(!id)throw fail('RECORDING_NOT_FOUND');let result=await client.authenticatedApi({action:'getRecordInfosByCall',id:String(id)});if(Number(result.status)===-6){client.cookie='';await client.login();result=await client.authenticatedApi({action:'getRecordInfosByCall',id:String(id)})}if(Number(result.status)!==0)throw fail('RECORDING_API_DENIED');files=result.response?.recordfiles}
+>>>>>>> 460314cb3a009141899404c0220b8e0e7252d944
  const recordings=recordingFiles(files);if(!recordings.length||!Number.isInteger(segment)||segment<0||segment>=recordings.length)throw fail('RECORDING_NOT_FOUND');
  return {...recordings[segment],segments:recordings.length};
 }
@@ -55,15 +67,25 @@ export function startAudioBridge(config,{Socket=WebSocket,fetcher=fetch,log=valu
  async function play(job){
   if(active.size>=3||active.has(job.id))return;const abort=new AbortController();active.set(job.id,abort);
   try{
+<<<<<<< HEAD
    let file=await resolveRecording(client,job.call,job.segment);if(abort.signal.aborted)return;
    if(!client.cookie)await client.login();let stream,selectedFile=file,renewed=false,basename=false,refreshed=false;
    for(let attempt=0;attempt<5;attempt++){
+=======
+   const file=await resolveRecording(client,job.call,job.segment);if(abort.signal.aborted)return;
+   if(!client.cookie)await client.login();let stream,selectedFile=file,renewed=false,basename=false;
+   for(let attempt=0;attempt<3;attempt++){
+>>>>>>> 460314cb3a009141899404c0220b8e0e7252d944
     try{stream=await wavStream(await openStream(config,client,selectedFile,abort.signal),selectedFile);break}
     catch(error){
      if(error.code==='RECORDING_API_ERROR'&&[-5,-6].includes(error.apiStatus)&&!renewed){renewed=true;client.cookie='';await client.login();continue}
      // Some firmware returns month/file.wav in CDR but accepts only the filename in REC API.
+<<<<<<< HEAD
      if((error.code==='RECORDING_FORMAT_UNSUPPORTED'||error.code==='RECORDING_API_ERROR'&&[-1,-15,-16,-25,-26,-50].includes(error.apiStatus))&&file.filename.includes('/')&&!basename){basename=true;selectedFile={...file,filename:file.filename.split('/').at(-1)};continue}
      if(error.code==='RECORDING_API_ERROR'&&error.apiStatus===-16&&!refreshed){refreshed=true;file=await resolveRecording(client,job.call,job.segment,{fresh:true});selectedFile=file;basename=false;continue}
+=======
+     if(error.code==='RECORDING_API_ERROR'&&[-1,-15,-16,-26,-50].includes(error.apiStatus)&&file.filename.includes('/')&&!basename){basename=true;selectedFile={...file,filename:file.filename.split('/').at(-1)};continue}
+>>>>>>> 460314cb3a009141899404c0220b8e0e7252d944
      throw error;
     }
    }

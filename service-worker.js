@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 const CACHE_NAME = "newtel-ebook-v233";
 const META_CACHE_NAME = "newtel-ebook-meta-v233";
+=======
+const CACHE_NAME = "newtel-ebook-v231";
+const META_CACHE_NAME = "newtel-ebook-meta-v231";
+>>>>>>> 460314cb3a009141899404c0220b8e0e7252d944
 const SHELL_TTL = 24 * 60 * 60 * 1000;
 
 // Only the entry shell is preloaded. Every other project is cached lazily
