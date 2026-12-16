@@ -116,6 +116,7 @@ function getAuthEmailForUsername(username){
 
 function landingPageForRole(role){
   const normalized=cleanLower(role);
+  if(["accounting_admin","accountant"].includes(normalized))return "accounting.html";
   if(normalized==="admin")return "kb_admin.html";
   if(['hr','hr_admin'].includes(normalized))return 'hr.html';
   if(normalized==="trainer")return "trainerkb.html";
@@ -1685,6 +1686,20 @@ async function resolvePortalProjectPermissions(user){
 let salesHubReminders=0;
 let salesHubClient=false;
 
+async function loginAccountingFromEbook(username,password){
+  try{
+    const user=await AccountingPortal.signIn(username,password);
+    currentUser=user;
+    allowedProjectIds=["accounting"];
+    NewTelLoginGuard.reset("ebook");
+    loginPassword.value="";
+    return routeRoleToWorkspace(user);
+  }catch(error){
+    if(error.status===401||error.status===403)return false;
+    throw error;
+  }
+}
+
 async function login(){
   const loginAttempt=NewTelLoginGuard.canAttempt("ebook");
   if(!loginAttempt.allowed){loginError.textContent=loginAttempt.message;return}
@@ -1710,6 +1725,7 @@ async function login(){
     try{
       authResult=await supabaseAuthSignIn(getAuthEmailForUsername(username),password);
     }catch(authError){
+      if([400,401].includes(authError.status)&&await loginAccountingFromEbook(username,loginPassword.value))return;
       const failure=NewTelLoginGuard.registerFailure("ebook");
       loginError.textContent=failure.message || "Invalid username or password.";
       loginBtn.disabled=false;
@@ -1717,6 +1733,7 @@ async function login(){
       return;
     }
 
+    AccountingAuth.clear();
     saveAuthSession(authResult);
     const users=await supabaseSelect(
       "trainer_users",
@@ -2071,6 +2088,16 @@ startMobileUpdateWatcher();
     return;
   }
 
+  try{
+    const accountingUser=await AccountingPortal.restore();
+    if(accountingUser){
+      currentUser=accountingUser;
+      allowedProjectIds=["accounting"];
+      if(routeRoleToWorkspace(accountingUser))return;
+    }
+  }catch(error){
+    console.warn("Accounting session could not be restored:",error.message);
+  }
   loadSession();
 
   if(currentUser && currentUser.username){
